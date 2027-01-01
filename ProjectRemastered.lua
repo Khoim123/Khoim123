@@ -461,12 +461,14 @@ end
 -- DỮ LIỆU ĐẢO
 -- ============================================
 local IslandPos = {
-    ["Starter Island"] = CFrame.new(1105.236084, 18.502384, 1411.574341),
+    ["Windmill"] = CFrame.new(1105.236084, 18.502384, 1411.574341),
+    ["Marine Start"] = CFrame.new(-2942.41406, -47.6650009, 2022.61206),
     ["Colosseum"] = CFrame.new(-1662.457275, 7.784347, -2984.679443),
     ["Prison"]         = CFrame.new(5089.020508, 4.138402, 767.795776),
     ["Fountain City"]  = CFrame.new(5197.562500, 38.896404, 4113.525879),
     ["Desert"]         = CFrame.new(1263.084961, 14.658456, 4389.236816),
     ["Pirate Village"] = CFrame.new(-1171.074463, 5.147319, 3845.157227),
+    ["Magma Village"] = CFrame.new(-5563.20312, 118.357002, 8656.625),
     ["MiddleTown"]     = CFrame.new(-743.134521, 8.249804, 1555.248657),
     ["Marine Fortress"]= CFrame.new(-4911.521973, 21.047071, 4207.446777),
     ["Jungle"]         = CFrame.new(-1459.729126, 23.247412, 269.513733),
@@ -479,7 +481,7 @@ local IslandPos = {
 }
 
 local IslandNames = {
-    "Starter Island","Colosseum","Prison", "Fountain City", "Desert", "Pirate Village",
+    "Windmill","Marine Start","Colosseum","Prison", "Fountain City", "Desert", "Pirate Village","Magma Village",
     "MiddleTown", "Marine Fortress", "Jungle", "Frozen Village","Mob Leader Island","UnderWater City", "Skylands 1","Skylands 2","Skylands 3",
 }
 
