@@ -453,7 +453,7 @@ local function checklv()
      Number = 1,
      Table = "SkyQuest",
      }
-     elseif lv >= 175 and lv < 200 then
+     elseif lv >= 175 and lv < 250 then
      return {
      npcquest = "Sky Adventurer",
      npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
