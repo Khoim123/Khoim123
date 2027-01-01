@@ -453,7 +453,7 @@ local function checklv()
      Number = 1,
      Table = "SkyQuest",
      }
-     elseif lv >= 175 and lv < 190 then
+     elseif lv >= 175 and lv < 200 then
      return {
      npcquest = "Sky Adventurer",
      npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
@@ -1675,138 +1675,6 @@ WeaponDrop:OnChanged(function(Value)
 end)
 
 -- ============================================
--- FAST ATTACK — Swap weapon ↔ Melee để reset cooldown + spam remote
--- ============================================
-local FastAttackEnabled = false
-local FastAttackToken   = 0
-local FastAttackToggle
-
--- Tìm tool theo loại (đang cầm hoặc trong Backpack)
-local function getToolByType(toolType)
-    local char = player.Character
-    if not char then return nil end
-    local cur = char:FindFirstChildOfClass("Tool")
-    if cur and toolMatchesType(cur, toolType) then return cur end
-    local bp = player:FindFirstChildOfClass("Backpack")
-    if bp then
-        for _, t in ipairs(bp:GetChildren()) do
-            if t:IsA("Tool") and toolMatchesType(t, toolType) then return t end
-        end
-    end
-    return nil
-end
-
-local function StartFastAttack()
-    if FastAttackEnabled then return end
-
-    if WeaponType == "Melee" then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = "Fast Attack cần Weapon Type là Sword/Gun/Blox Fruit (không phải Melee).",
-            Duration = 5
-        })
-        if FastAttackToggle then FastAttackToggle:SetValue(false) end
-        return
-    end
-
-    if not getToolByType(WeaponType) then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = 'Không có vũ khí loại "' .. WeaponType .. '" trong Backpack.',
-            Duration = 5
-        })
-        if FastAttackToggle then FastAttackToggle:SetValue(false) end
-        return
-    end
-
-    if not getToolByType("Melee") then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = "Không có Melee (Combat) trong Backpack để swap.",
-            Duration = 5
-        })
-        if FastAttackToggle then FastAttackToggle:SetValue(false) end
-        return
-    end
-
-    FastAttackEnabled = true
-    FastAttackToken += 1
-    local token = FastAttackToken
-    local args = WeaponAttackArgs[WeaponType] or WeaponAttackArgs["Melee"]
-
-    task.spawn(function()
-        while FastAttackEnabled and token == FastAttackToken do
-            pcall(function()
-                local char = player.Character
-                local hum = char and char:FindFirstChildOfClass("Humanoid")
-                if not hum or hum.Health <= 0 then return end
-
-                local primary = getToolByType(WeaponType)
-                local melee = getToolByType("Melee")
-                if not primary or not melee then
-                    FastAttackEnabled = false
-                    task.defer(function()
-                        if FastAttackToggle then FastAttackToggle:SetValue(false) end
-                    end)
-                    return
-                end
-
-                -- 1) Equip vũ khí chính (nếu chưa cầm) → fire remote
-                if primary.Parent ~= char then
-                    hum:EquipTool(primary)
-                end
-                local remote = primary:FindFirstChild("RemoteEvent")
-                    or primary:FindFirstChildWhichIsA("RemoteEvent", true)
-                if remote and remote:IsA("RemoteEvent") then
-                    remote:FireServer(unpack(args))
-                end
-
-                task.wait(0.015)
-
-                -- 2) Swap nhanh sang Melee để reset cooldown
-                if melee.Parent ~= char then
-                    hum:EquipTool(melee)
-                end
-
-                task.wait(0.015)
-            end)
-            task.wait(0.02)
-        end
-    end)
-end
-
-local function StopFastAttack()
-    FastAttackEnabled = false
-    FastAttackToken += 1
-end
-
-FastAttackToggle = Tabs.SettingsFarm:AddToggle("Fast Attack Toggle", {
-    Title = "Fast Attack (Risk)",
-    Default = cfg("FastAttack", false),
-    Callback = function(state)
-        if state then
-            StartFastAttack()
-        else
-            StopFastAttack()
-        end
-        Config.FastAttack = state
-        QueueSave()
-    end
-})
-
-Tabs.SettingsFarm:AddSlider("Attack Cooldown Slider", {
-    Title = "Attack Cooldown (s)",
-    Default = cfg("AttackCooldown", AttackConfig.Cooldown),
-    Min = 0.25,
-    Max = 1,
-    Rounding = 2,
-    Callback = function(Value)
-        AttackConfig.Cooldown = tonumber(Value) or 0.25
-        Config.AttackCooldown = AttackConfig.Cooldown
-        QueueSave()
-    end
-})
--- ============================================
 -- AUTO BUSO — Tự bật Buso khi không có BusoLayer1
 -- ============================================
 local EquipBusoRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("EquipBuso")
@@ -2150,6 +2018,3 @@ task.spawn(function()
         AutoBusoToggle:SetValue(true)
     end
 end)
-    if Config.FastAttack == true and FastAttackToggle then
-    FastAttackToggle:SetValue(true)
-end
