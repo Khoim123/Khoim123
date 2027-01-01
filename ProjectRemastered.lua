@@ -1791,7 +1791,6 @@ local UNDERWATER_EXIT_CF = CFrame.new(
     -0.96061039, 0, -0.277893841
 )
 
--- Lấy LastZone hiện tại (nil nếu chưa có dữ liệu)
 local function getLastZone()
     local zd = player:FindFirstChild("ZoneData")
     if not zd then return nil end
@@ -1800,8 +1799,6 @@ local function getLastZone()
     return lz.Value
 end
 
--- Thực hiện tween tới đảo, tự thoát Underwater City nếu đang ở trong đó
--- Thực hiện tween tới đảo, tự thoát Underwater City nếu đang ở trong đó
 local function PerformIslandTween(targetCF, token)
     local function doStep(cf)
         StopTween()
@@ -1819,8 +1816,7 @@ local function PerformIslandTween(targetCF, token)
         return false
     end
 
-    -- BƯỚC 1: Check y < 0 VÀ LastZone == "Underwater City" → cần exit trước
-    --         Nếu y < 0 nhưng LastZone đã đổi (đã exit rồi) → bỏ qua, tween thẳng
+    -- BƯỚC 1: y < 0 VÀ LastZone == "Underwater City" → exit trước
     local hrpNow = ensurePart()
     local y = hrpNow and hrpNow.Position.Y or 0
     local zone = getLastZone()
@@ -1834,51 +1830,22 @@ local function PerformIslandTween(targetCF, token)
         local dur1 = doStep(UNDERWATER_EXIT_CF)
         waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
 
-        -- Đợi 2s sau khi tới exit để server kịp update LastZone
         if not AutoTweenEnabled or token ~= TweenToken then return end
-        task.wait(2)
+        -- Thay 2 dòng task.wait(2) bằng:
+local t0 = os.clock()
+while AutoTweenEnabled and token == TweenToken
+      and getLastZone() == "Underwater City"
+      and os.clock() - t0 < 5 do
+    task.wait(0.2)
+end
+if not AutoTweenEnabled or token ~= TweenToken then return end
         if not AutoTweenEnabled or token ~= TweenToken then return end
     elseif y < 0 and zone ~= "Underwater City" then
-        -- Đã exit rồi (y vẫn âm vì exit ở -2) → không exit lần nữa, tween thẳng tới đảo
         Fluent:Notify({
             Title = "Negen Hub",
             Content = ("Đã ở ngoài Underwater (y=%.1f) — tween thẳng tới đảo."):format(y),
             Duration = 2
         })
-    end
-
-    -- BƯỚC 2: Tween tới đảo đích (dù đã exit hay chưa, dù y âm hay dương)
-    local dur2 = doStep(targetCF)
-    waitArrive(targetCF.Position, dur2 + 2)
-
-    if AutoTweenEnabled and token == TweenToken then
-        StopTween()
-        if TweenToggle then TweenToggle:SetValue(false) end
-    end
-end
-
-    local function waitArrive(targetPos, timeout)
-        local t0 = os.clock()
-        while AutoTweenEnabled and token == TweenToken and os.clock() - t0 < timeout do
-            task.wait(0.1)
-            local hrp = ensurePart()
-            if not hrp then return false end
-            if (hrp.Position - targetPos).Magnitude <= 10 then return true end
-        end
-        return false
-    end
-
-    -- BƯỚC 1: Nếu đang ở Underwater City và đích KHÔNG phải Underwater City → thoát ra trước
-    if getLastZone() == "Underwater City" and SelectedIsland ~= "UnderWater City" then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = "Đang thoát Underwater City trước khi tween...",
-            Duration = 3
-        })
-        local dur1 = doStep(UNDERWATER_EXIT_CF)
-        waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
-        if not AutoTweenEnabled or token ~= TweenToken then return end
-        task.wait(2) -- chờ 1 nhịp server update zone
     end
 
     -- BƯỚC 2: Tween tới đảo đích
@@ -1958,7 +1925,6 @@ TweenToggle = Tabs.Travel:AddToggle("Tween MyToggle", {
         end)
     end
 })
-
 -- ============================================
 -- TABS SETTINGS: NÚT CONFIG
 -- ============================================
