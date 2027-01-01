@@ -453,6 +453,15 @@ local function checklv()
      Number = 1,
      Table = "SkyQuest",
      }
+     elseif lv >= 175 and lv < 190 then
+     return {
+     npcquest = "Sky Adventurer",
+     npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
+     mob = "Dark Master",
+     mobcf = CFrame.new(-5171.18018, 387.350006, -2243.01416, 0.358377755, 0, 0.933576643, 0, 1, 0, -0.933576643, 0, 0.358377755),
+     Number = 2,
+     Table = "SkyQuest",
+     }
     end
     return nil
 end
@@ -769,7 +778,7 @@ end
 -- Bay lơ lửng tại mobcf + 10 studs khi farm đang rảnh
 -- ============================================
 local SkyHoverEnabled = false
-local SkyHoverHeight = 10 -- muốn cao hơn thì sửa số này
+local SkyHoverHeight = 30 -- muốn cao hơn thì sửa số này
 
 local skyHoverConn = nil
 local skyHoverCF = nil
