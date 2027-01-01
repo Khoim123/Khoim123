@@ -1,3 +1,4 @@
+--@ArceusMetadata:OnAmITwnMCUUXjByOwNfMHZAY1JlDEU/YyNSfHNDDlgIAhEaZ0BDRQcQPF1nCgl9QEUAR3FkSEFyGWcrJAQTKFpKERIkVhUiICYkITowORReemdqTABgYklzVX8WESwiL1w7aU9CSwEQGVxpWBQAVFpAX3BUWXpLQQ5GJjAbVmgXMD0sFzMgWkoCAmpIDnFkcndgZXN1UwkqOT9WDHZ2B21GJV0VLjMjEXN6QgBRXl5GDXNXSw==
 local UserInputService  = game:GetService("UserInputService")
 local TweenService      = game:GetService("TweenService")
 local Players           = game:GetService("Players")
@@ -1756,7 +1757,6 @@ MultiStatsDrop:OnChanged(function(Value)
 end)
 
 AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
-    Title = AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
     Title = "Auto Stats",
     Default = false,
     Callback = function(state)
@@ -1765,7 +1765,6 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
         QueueSave()
     end
 })
-
 -- ============================================
 -- TABS TRAVEL
 -- ============================================
