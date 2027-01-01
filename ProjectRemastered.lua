@@ -1780,14 +1780,72 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
 -- ============================================
 -- TABS TRAVEL
 -- ============================================
+
+-- ============================================
+-- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
+-- ============================================
+local UNDERWATER_EXIT_CF = CFrame.new(
+    61170.0469, -2, 1952.83398,
+    -0.277895927, 0, 0.960609317,
+    0, 1, 0,
+    -0.96061039, 0, -0.277893841
+)
+
+-- Lấy LastZone hiện tại (nil nếu chưa có dữ liệu)
+local function getLastZone()
+    local zd = player:FindFirstChild("ZoneData")
+    if not zd then return nil end
+    local lz = zd:FindFirstChild("LastZone")
+    if not lz then return nil end
+    return lz.Value
+end
+
+-- Thực hiện tween tới đảo, tự thoát Underwater City nếu đang ở trong đó
+local function PerformIslandTween(targetCF, token)
+    local function doStep(cf)
+        StopTween()
+        return TweenTo(cf, SpeedTween)
+    end
+
+    local function waitArrive(targetPos, timeout)
+        local t0 = os.clock()
+        while AutoTweenEnabled and token == TweenToken and os.clock() - t0 < timeout do
+            task.wait(0.1)
+            local hrp = ensurePart()
+            if not hrp then return false end
+            if (hrp.Position - targetPos).Magnitude <= 10 then return true end
+        end
+        return false
+    end
+
+    -- BƯỚC 1: Nếu đang ở Underwater City và đích KHÔNG phải Underwater City → thoát ra trước
+    if getLastZone() == "Underwater City" and SelectedIsland ~= "UnderWater City" then
+        Fluent:Notify({
+            Title = "Negen Hub",
+            Content = "Đang thoát Underwater City trước khi tween...",
+            Duration = 3
+        })
+        local dur1 = doStep(UNDERWATER_EXIT_CF)
+        waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
+        if not AutoTweenEnabled or token ~= TweenToken then return end
+        task.wait(0.2) -- chờ 1 nhịp server update zone
+    end
+
+    -- BƯỚC 2: Tween tới đảo đích
+    local dur2 = doStep(targetCF)
+    waitArrive(targetCF.Position, dur2 + 2)
+
+    if AutoTweenEnabled and token == TweenToken then
+        StopTween()
+        if TweenToggle then TweenToggle:SetValue(false) end
+    end
+end
+
 local TravelDrop = Tabs.Travel:AddDropdown("Island Dropdown", {
     Title = "Island",
     Values = IslandNames,
     Multi = false,
-    Default = 1,
 })
-
-SelectedIsland = IslandNames[1]
 
 TravelDrop:OnChanged(function(Value)
     if type(Value) == "table" then
@@ -1803,13 +1861,9 @@ TravelDrop:OnChanged(function(Value)
         if hrp then
             TweenToken += 1
             local token = TweenToken
-            StopTween()
             local targetCF = IslandPos[SelectedIsland]
-            local duration = TweenTo(targetCF, SpeedTween)
-            task.delay(duration + 0.15, function()
-                if token == TweenToken and AutoTweenEnabled then
-                    TweenToggle:SetValue(false)
-                end
+            task.spawn(function()
+                PerformIslandTween(targetCF, token)
             end)
         end
     end
@@ -1849,22 +1903,8 @@ TweenToggle = Tabs.Travel:AddToggle("Tween MyToggle", {
             return
         end
 
-        local duration = TweenTo(targetCF, SpeedTween)
         task.spawn(function()
-            local elapsed = 0
-            while AutoTweenEnabled and token == TweenToken and elapsed < duration + 0.2 do
-                task.wait(0.1)
-                elapsed += 0.1
-                local curPart = ensurePart()
-                if not curPart then break end
-                if (curPart.Position - targetCF.Position).Magnitude <= 8 then
-                    break
-                end
-            end
-            if AutoTweenEnabled and token == TweenToken then
-                StopTween()
-                TweenToggle:SetValue(false)
-            end
+            PerformIslandTween(targetCF, token)
         end)
     end
 })
