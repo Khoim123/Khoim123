@@ -1816,6 +1816,24 @@ local function getMyCharacter()
     return player.Character
 end
 
+-- Buso đang bật nếu BẤT KỲ bộ phận nào có layer BusoLayer1
+local function isBusoActive(char)
+    -- check 2 chân trước (nhanh + phổ biến nhất)
+    local rll = char:FindFirstChild("RightLowerLeg")
+    if rll and rll:FindFirstChild("RightLowerLeg_BusoLayer1") then return true end
+
+    local lll = char:FindFirstChild("LeftLowerLeg")
+    if lll and lll:FindFirstChild("LeftLowerLeg_BusoLayer1") then return true end
+
+    -- fallback: quét toàn char tìm bất kỳ child nào có tên chứa "BusoLayer"
+    for _, d in ipairs(char:GetDescendants()) do
+        if d.Name:find("BusoLayer", 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
 local function StartAutoBuso()
     if AutoBusoEnabled then return end
     AutoBusoEnabled = true
@@ -1828,13 +1846,10 @@ local function StartAutoBuso()
                 local char = getMyCharacter()
                 if not char then return end
 
-                local rightLowerLeg = char:FindFirstChild("RightLowerLeg")
-                if not rightLowerLeg then return end
+                -- Đã có BusoLayer ở bất kỳ đâu → không cần fire
+                if isBusoActive(char) then return end
 
-                -- Không có BusoLayer1 → fire EquipBuso để bật lại
-                if not rightLowerLeg:FindFirstChild("RightLowerLeg_BusoLayer1") then
-                    EquipBusoRemote:FireServer()
-                end
+                EquipBusoRemote:FireServer()
             end)
             task.wait(0.1)
         end
@@ -1848,7 +1863,7 @@ end
 
 AutoBusoToggle = Tabs.SettingsFarm:AddToggle("Auto Buso Toggle", {
     Title = "Auto Buso",
-    Default = cfg("AutoBuso", true), -- đổi true → false nếu muốn mặc định tắt
+    Default = cfg("AutoBuso", true),
     Callback = function(state)
         if state then
             StartAutoBuso()
