@@ -1673,7 +1673,18 @@ WeaponDrop:OnChanged(function(Value)
     Config.WeaponType = Value
     QueueSave()
 end)
-
+Tabs.SettingsFarm:AddSlider("Attack Cooldown Slider", {
+    Title = "Attack Cooldown (s)",
+    Default = cfg("AttackCooldown", AttackConfig.Cooldown),
+    Min = 0.25,
+    Max = 1,
+    Rounding = 2,
+    Callback = function(Value)
+        AttackConfig.Cooldown = tonumber(Value) or 0.25
+        Config.AttackCooldown = AttackConfig.Cooldown
+        QueueSave()
+    end
+})
 -- ============================================
 -- AUTO BUSO — Tự bật Buso khi không có BusoLayer1
 -- ============================================
@@ -1802,10 +1813,6 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
 })
 -- ============================================
 -- TABS TRAVEL
--- ============================================
-
--- ============================================
--- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
 -- ============================================
 -- ============================================
 -- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
