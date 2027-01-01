@@ -1791,6 +1791,10 @@ local UNDERWATER_EXIT_CF = CFrame.new(
     -0.96061039, 0, -0.277893841
 )
 
+-- Bán kính check vùng (studs)
+local UNDERWATER_EXIT_RADIUS = 500
+local UNDERWATER_CITY_RADIUS = 300
+
 local function getLastZone()
     local zd = player:FindFirstChild("ZoneData")
     if not zd then return nil end
@@ -1816,36 +1820,44 @@ local function PerformIslandTween(targetCF, token)
         return false
     end
 
-    -- BƯỚC 1: y < 0 VÀ LastZone == "Underwater City" → exit trước
+    -- BƯỚC 1: Check LastZone == "Underwater City" + vị trí
     local hrpNow = ensurePart()
-    local y = hrpNow and hrpNow.Position.Y or 0
+    local pos = hrpNow and hrpNow.Position or Vector3.zero
     local zone = getLastZone()
 
-    if y < 0 and zone == "Underwater City" and SelectedIsland ~= "UnderWater City" then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = ("Đang thoát Underwater City (y=%.1f) trước khi tween..."):format(y),
-            Duration = 3
-        })
-        local dur1 = doStep(UNDERWATER_EXIT_CF)
-        waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
+    if zone == "Underwater City" and SelectedIsland ~= "UnderWater City" then
+        local distExit = (pos - UNDERWATER_EXIT_ZONE.Position).Magnitude
+        local distCity = (pos - UNDERWATER_CITY.Position).Magnitude
 
-        if not AutoTweenEnabled or token ~= TweenToken then return end
-        -- Thay 2 dòng task.wait(2) bằng:
-local t0 = os.clock()
-while AutoTweenEnabled and token == TweenToken
-      and getLastZone() == "Underwater City"
-      and os.clock() - t0 < 5 do
-    task.wait(0.2)
-end
-if not AutoTweenEnabled or token ~= TweenToken then return end
-        if not AutoTweenEnabled or token ~= TweenToken then return end
-    elseif y < 0 and zone ~= "Underwater City" then
-        Fluent:Notify({
-            Title = "Negen Hub",
-            Content = ("Đã ở ngoài Underwater (y=%.1f) — tween thẳng tới đảo."):format(y),
-            Duration = 2
-        })
+        if distExit <= UNDERWATER_EXIT_RADIUS then
+            -- Gần exit zone → tween tới exit CF trước, đợi server update zone
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = ("Đang ở gần exit Underwater (%.0f/%d studs) — tween tới exit trước..."):format(distExit, UNDERWATER_EXIT_RADIUS),
+                Duration = 3
+            })
+            local dur1 = doStep(UNDERWATER_EXIT_CF)
+            waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
+
+            if not AutoTweenEnabled or token ~= TweenToken then return end
+            task.wait(2)
+            if not AutoTweenEnabled or token ~= TweenToken then return end
+
+        elseif distCity <= UNDERWATER_CITY_RADIUS then
+            -- Trong city thật → tween thẳng tới đảo, không qua exit CF
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = ("Đang trong Underwater City (%.0f/%d studs) — tween thẳng tới đảo."):format(distCity, UNDERWATER_CITY_RADIUS),
+                Duration = 2
+            })
+        else
+            -- Ở giữa 2 vùng (trên biển) → fallback tween thẳng
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = ("Không gần exit/city (%.0f / %.0f studs) — tween thẳng."):format(distExit, distCity),
+                Duration = 2
+            })
+        end
     end
 
     -- BƯỚC 2: Tween tới đảo đích
