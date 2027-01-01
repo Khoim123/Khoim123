@@ -1828,7 +1828,7 @@ local function PerformIslandTween(targetCF, token)
         local dur1 = doStep(UNDERWATER_EXIT_CF)
         waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
         if not AutoTweenEnabled or token ~= TweenToken then return end
-        task.wait(0.2) -- chờ 1 nhịp server update zone
+        task.wait(2) -- chờ 1 nhịp server update zone
     end
 
     -- BƯỚC 2: Tween tới đảo đích
