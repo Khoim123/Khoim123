@@ -480,6 +480,24 @@ local function checklv()
      Number = 2,
      Table = "ColosseumQuest",
      }
+     elseif lv >= 300 and lv < 325 then
+     return {
+     npcquest = "The Mayor",
+     npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
+     mob = "Military Soldier",
+     mobcf = CFrame.new(-5565.60156, 13.1000175, 8327.56934, -0.838688731, 0, -0.544611216, 0, 1, 0, 0.544611216, 0, -0.838688731),
+     Number = 1,
+     Table = "MagmaQuest",
+     }
+     elseif lv >= 325 and lv < 400 then
+     return {
+     npcquest = "The Mayor",
+     npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
+     mob = "Military Spy",
+     mobcf = CFrame.new(-5917.7041, 75.9284897, 8844.56934, 0.499959469, -0, -0.866048813, 0, 1, -0, 0.866048813, 0, 0.499959469),
+     Number = 2,
+     Table = "MagmaQuest",
+     }
     end
     return nil
 end
@@ -489,13 +507,13 @@ end
 -- ============================================
 local IslandPos = {
     ["Windmill"] = CFrame.new(1105.236084, 18.502384, 1411.574341),
-    ["Marine Start"] = CFrame.new(-2942.41406, -47.6650009, 2022.61206),
+    ["Marine Start"] = CFrame.new(-2937.948730, 41.408539, 2027.026855),
     ["Colosseum"] = CFrame.new(-1662.457275, 7.784347, -2984.679443),
     ["Prison"]         = CFrame.new(5089.020508, 4.138402, 767.795776),
     ["Fountain City"]  = CFrame.new(5197.562500, 38.896404, 4113.525879),
     ["Desert"]         = CFrame.new(1263.084961, 14.658456, 4389.236816),
     ["Pirate Village"] = CFrame.new(-1171.074463, 5.147319, 3845.157227),
-    ["Magma Village"] = CFrame.new(-5563.20312, 118.357002, 8656.625),
+    ["Magma Village"] = CFrame.new(-5308.380859, 51.847927, 8501.152344),
     ["MiddleTown"]     = CFrame.new(-743.134521, 8.249804, 1555.248657),
     ["Marine Fortress"]= CFrame.new(-4911.521973, 21.047071, 4207.446777),
     ["Jungle"]         = CFrame.new(-1459.729126, 23.247412, 269.513733),
