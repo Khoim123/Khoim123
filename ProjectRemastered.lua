@@ -464,7 +464,7 @@ local IslandPos = {
     ["Frozen Village"] = CFrame.new(1170.840088, 87.667671, -1329.679932),
     ["Mob Leader Island"] = CFrame.new(-2856.407471, 13.894659, 5483.343262),
     ["Skylands 1"] = CFrame.new(-4785.531738, 718.083679, -2621.740723),
-    ["Skyland 2"] = CFrame.new(-4694.217773, 845.672363, -1909.642456),
+    ["Skylands 2"] = CFrame.new(-4694.217773, 845.672363, -1909.642456),
     ["Skylands 3"]       = CFrame.new(-7704.222656, 5620.876465, -1841.170776),
 }
 
@@ -1548,12 +1548,13 @@ AutoFarmBossToggle = AutoFarmBossSection:AddToggle("Auto Farm Boss Toggle", {
     end
 })
 -- ============================================
--- AUTO CHEST — Dịch HRP đè lên chest để trigger TouchInterest
+-- AUTO CHEST — Dùng firetouchinterest (không teleport)
 -- ============================================
 local AutoChestSection = Tabs.Farming:AddSection("Auto Chest")
 local AutoChestEnabled = false
 local AutoChestToken   = 0
 local AutoChestToggle  -- gán bên dưới
+local warnedNoFTI      = false
 
 -- Liệt kê chest còn TouchInterest (chưa mở)
 local function getChestList()
@@ -1561,7 +1562,6 @@ local function getChestList()
     if not chests then return {} end
     local list = {}
     for _, child in ipairs(chests:GetChildren()) do
-        -- child có thể là part trực tiếp (chest1) hoặc model chứa part
         local part = child:IsA("BasePart") and child or child:FindFirstChildWhichIsA("BasePart")
         if part and part:FindFirstChild("TouchInterest") then
             table.insert(list, part)
@@ -1570,24 +1570,31 @@ local function getChestList()
     return list
 end
 
--- Đè HRP lên chest trong ~0.15s → server nhận TouchInterest → mở chest
+-- Fire touch trực tiếp, không di chuyển nhân vật
 local function touchChest(part)
+    if not part or not part.Parent then return end
+    if not part:FindFirstChild("TouchInterest") then return end -- chest đã mở
+
     local hrp = ensurePart()
-    if not hrp or not part or not part.Parent then return end
-    if not part:FindFirstChild("TouchInterest") then return end -- chest đã mở rồi
+    if not hrp then return end
 
-    local oldCF  = hrp.CFrame
-    local oldVel = hrp.AssemblyLinearVelocity
-
-    hrp.AssemblyLinearVelocity  = Vector3.zero
-    hrp.AssemblyAngularVelocity = Vector3.zero
-    hrp.CFrame = CFrame.new(part.Position) -- đè lên chest
-
-    task.wait(0.15) -- đủ để server nhận touch
-
-    if hrp and hrp.Parent then
-        hrp.CFrame = oldCF
-        hrp.AssemblyLinearVelocity = oldVel
+    if type(firetouchinterest) == "function" then
+        pcall(function()
+            -- fire touch: HRP chạm chest
+            firetouchinterest(hrp, part, 0)
+            task.wait(0.05)
+            -- unfire (tránh kẹt touch state)
+            firetouchinterest(hrp, part, 1)
+        end)
+    else
+        if not warnedNoFTI then
+            warnedNoFTI = true
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = "Executor không hỗ trợ firetouchinterest — không mở được chest.",
+                Duration = 6
+            })
+        end
     end
 end
 
