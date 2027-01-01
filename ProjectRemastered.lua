@@ -1784,6 +1784,9 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
 -- ============================================
 -- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
 -- ============================================
+-- ============================================
+-- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
+-- ============================================
 local UNDERWATER_EXIT_CF = CFrame.new(
     61170.0469, -2, 1952.83398,
     -0.277895927, 0, 0.960609317,
@@ -1791,10 +1794,13 @@ local UNDERWATER_EXIT_CF = CFrame.new(
     -0.96061039, 0, -0.277893841
 )
 
+-- 2 mốc không gian để phân biệt đang ở đâu trong Underwater
+local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
+local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
+
 -- Bán kính check vùng (studs)
 local UNDERWATER_EXIT_RADIUS = 500
 local UNDERWATER_CITY_RADIUS = 300
-
 local function getLastZone()
     local zd = player:FindFirstChild("ZoneData")
     if not zd then return nil end
