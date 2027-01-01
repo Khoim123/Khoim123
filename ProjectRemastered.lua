@@ -463,6 +463,7 @@ local IslandPos = {
     ["Jungle"]         = CFrame.new(-1459.729126, 23.247412, 269.513733),
     ["Frozen Village"] = CFrame.new(1170.840088, 87.667671, -1329.679932),
     ["Mob Leader Island"] = CFrame.new(-2856.407471, 13.894659, 5483.343262),
+    ["UnderWater City"] = CFrame.new(4049.855225, 16.845062, -1809.881104),
     ["Skylands 1"] = CFrame.new(-4785.531738, 718.083679, -2621.740723),
     ["Skylands 2"] = CFrame.new(-4694.217773, 845.672363, -1909.642456),
     ["Skylands 3"]       = CFrame.new(-7704.222656, 5620.876465, -1841.170776),
@@ -470,7 +471,7 @@ local IslandPos = {
 
 local IslandNames = {
     "Starter Island","Colosseum","Prison", "Fountain City", "Desert", "Pirate Village",
-    "MiddleTown", "Marine Fortress", "Jungle", "Frozen Village","Mob Leader Island", "Skylands 1","Skylands 2","Skylands 3",
+    "MiddleTown", "Marine Fortress", "Jungle", "Frozen Village","Mob Leader Island","UnderWater City", "Skylands 1","Skylands 2","Skylands 3",
 }
 
 -- ============================================
