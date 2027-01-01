@@ -471,6 +471,15 @@ local function checklv()
      Number = 1,
      Table = "ColosseumQuest",
      }
+     elseif lv >= 275 and lv < 300 then
+     return {
+     npcquest = "Colosseum Quest Giver",
+     npccf = CFrame.new(-1580.047, 6.08704805, -2986.4751, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298),
+     mob = "Gladiator",
+     mobcf = CFrame.new(-1483.70422, 11.9462433, -3195.21216, -0.92051065, 0, -0.390717506, 0, 1, 0, 0.390717506, 0, -0.92051065),
+     Number = 2,
+     Table = "ColosseumQuest",
+     }
     end
     return nil
 end
