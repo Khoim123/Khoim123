@@ -533,6 +533,24 @@ local function checklv()
             Number = 2,
             Table = "SkyExp1Quest",
         }
+    elseif lv >= 525 and lv < 550 then
+        return {
+            npcquest = "Gan Fall Adventurer",
+            npccf = CFrame.new(-7908.411621, 5636.358887, -1410.024414),
+            mob = "Royal Squad",
+            mobcf = CFrame.new(-7850.576660, 5607.273438, -1404.931030),
+            Number = 1,
+            Table = "SkyExp2Quest",
+        }
+    elseif lv >= 550 and lv < 625 then
+        return {
+            npcquest = "Gan Fall Adventurer",
+            npccf = CFrame.new(-7908.411621, 5636.358887, -1410.024414),
+            mob = "Royal Soldier",
+            mobcf = CFrame.new(-7912.693848, 5607.273438, -1723.692871),
+            Number = 2,
+            Table = "SkyExp2Quest",
+        }
     end
     return nil
 end
