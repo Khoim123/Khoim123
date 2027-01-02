@@ -551,6 +551,24 @@ local function checklv()
             Number = 2,
             Table = "SkyExp2Quest",
         }
+    elseif lv >= 625 and lv < 650 then
+        return {
+            npcquest = "Freezeburg Quest Giver",
+            npccf = CFrame.new(5260.125977, 38.896404, 4046.744629),
+            mob = "Galley Pirate",
+            mobcf = CFrame.new(5341.127441, 38.896187, 3966.755859),
+            Number = 1,
+            Table = "FountainQuest",
+        }
+    elseif lv >= 650 and lv < 700 then
+        return {
+            npcquest = "Freezeburg Quest Giver",
+            npccf = CFrame.new(5260.125977, 38.896404, 4046.744629),
+            mob = "Galley Captain",
+            mobcf = CFrame.new(5940.033691, 47.834435, 4759.971680),
+            Number = 2,
+            Table = "FountainQuest",
+        }
     end
     return nil
 end
