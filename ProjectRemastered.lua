@@ -590,6 +590,13 @@ local function ensurePart()
     return nil
 end
 
+local function getLastZone()
+    local zd = player:FindFirstChild("ZoneData")
+    if not zd then return nil end
+    local lz = zd:FindFirstChild("LastZone")
+    if not lz then return nil end
+    return lz.Value
+end
 -- ============================================
 -- QUEST: KIỂM TRA & NHẬN TỪ XA
 -- ============================================
@@ -833,6 +840,7 @@ end
 -- ============================================
 local SkyHoverEnabled = false
 local SkyHoverHeight = 30 -- muốn cao hơn thì sửa số này
+local _underwaterGate = false
 
 local skyHoverConn = nil
 local skyHoverCF = nil
@@ -866,7 +874,7 @@ end
 local function StartSkyHover()
     if SkyHoverEnabled then return end
     local cf = getSkyHoverCF()
-    if not cf then return end -- chưa có data level, vòng farm sẽ gọi lại sau
+    if not cf then return end
     SkyHoverEnabled = true
     skyHoverCF = cf
     lastSkyRoot = nil
@@ -876,7 +884,11 @@ local function StartSkyHover()
     if skyHoverConn then skyHoverConn:Disconnect() end
     skyHoverConn = RunService.Heartbeat:Connect(function()
         if not SkyHoverEnabled or not skyHoverCF then return end
-
+        if _underwaterGate then return end
+       -- Nếu đang ở Underwater City và bãi farm ở khu Fishman → nhường cho Underwater gate xử lý
+if getLastZone() == "Underwater City" and skyHoverCF.Position.X > 50000 then
+    return
+end
         -- Đang bay du lịch (Tween To Island) → nhường chỗ
         if AutoTweenEnabled then return end
         -- Đang bám đánh quái → nhường vị trí cho farm
@@ -924,6 +936,66 @@ local function StartSkyHover()
     end)
 end
 
+-- ============================================
+-- UNDERWATER CITY EXIT & ZONE GATE (dùng chung cho Travel + Farm Fishman)
+-- ============================================
+local UNDERWATER_EXIT_CF = CFrame.new(
+    61170.0469, -2, 1952.83398,
+    -0.277895927, 0, 0.960609317,
+    0, 1, 0,
+    -0.96061039, 0, -0.277893841
+)
+
+
+
+local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
+local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
+
+local UNDERWATER_EXIT_RADIUS = 500
+local UNDERWATER_CITY_RADIUS = 300
+
+--[[ Tween tới đích, tự động qua Underwater Exit CF nếu đang ở Underwater City và đích là khu Fishman (X > 50000)]]
+local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
+    local targetPos = targetCF.Position
+    local needExit = (getLastZone() == "Underwater City") and (targetPos.X > 50000)
+
+    if needExit then
+        _underwaterGate = true
+        local ok, err = pcall(function()
+            local hrp = ensurePart()
+            if hrp and (hrp.Position - UNDERWATER_EXIT_CF.Position).Magnitude > 20 then
+                Fluent:Notify({
+                    Title = "Negen Hub",
+                    Content = "Đang ở Underwater City — tween tới exit trước khi farm Fishman...",
+                    Duration = 3
+                })
+                StopTween()
+                local dur1 = TweenTo(UNDERWATER_EXIT_CF, SpeedTween)
+                local t0 = os.clock()
+                while isActiveFn() and os.clock() - t0 < dur1 + 2 do
+                    task.wait(0.1)
+                    local h = ensurePart()
+                    if not h then break end
+                    if (h.Position - UNDERWATER_EXIT_CF.Position).Magnitude <= 10 then break end
+                end
+                if not isActiveFn() then return end
+            end
+            task.wait(2)
+        end)
+        _underwaterGate = false
+        if not ok then
+            warn("[TweenWithUnderwaterGate] " .. tostring(err))
+        end
+        if not isActiveFn() then return end
+    end
+
+    StopTween()
+    local dur2 = TweenTo(targetCF, SpeedTween)
+    if arriveAfterFn then
+        arriveAfterFn(dur2)
+    end
+end
+
 local function StartAttack()
     if AttackEnabled then return end
     AttackEnabled = true
@@ -948,15 +1020,19 @@ local function StartAttack()
 
     task.spawn(function()
         -- Bay tới bãi quái MỘT LẦN lúc bật (nếu đang ở xa)
-        local quest = checklv()
-        if quest then
-            local hrp = ensurePart()
-            local campPos = quest.mobcf.Position
-            if hrp and (hrp.Position - campPos).Magnitude > 40 then
-                local duration = TweenTo(CFrame.new(campPos + Vector3.new(0, CampHeight(), 0)), SpeedTween)
-                farmWaitArrive(duration, token, campPos)
-            end
-        end
+local quest = checklv()
+if quest then
+    local hrp = ensurePart()
+    local campPos = quest.mobcf.Position
+    if hrp and (hrp.Position - campPos).Magnitude > 40 then
+        local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
+        TweenWithUnderwaterGate(
+            targetCF,
+            function() return AttackEnabled and token == AttackToken end,
+            function(dur) farmWaitArrive(dur, token, campPos) end
+        )
+    end
+end
 
         local noMobSince = nil
         local backAtCamp = false
@@ -1029,16 +1105,19 @@ local function StartAttack()
                     -- HẾT QUÁI: chờ respawn, chỉ bay về bãi 1 lần rồi đứng yên
                     attackTarget = nil
                     if not noMobSince then noMobSince = os.clock() end
-                    if not backAtCamp and os.clock() - noMobSince > 2 and quest then
-                        local hrp = ensurePart()
-                        local campPos = quest.mobcf.Position
-                        if hrp and (hrp.Position - campPos).Magnitude > 40 then
-                            StopTween()
-                            local duration = TweenTo(CFrame.new(campPos + Vector3.new(0, CampHeight(), 0)), SpeedTween)
-                            farmWaitArrive(duration, token, campPos)
-                        end
-                        backAtCamp = true
-                    end
+if not backAtCamp and os.clock() - noMobSince > 2 and quest then
+    local hrp = ensurePart()
+    local campPos = quest.mobcf.Position
+    if hrp and (hrp.Position - campPos).Magnitude > 40 then
+        local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
+        TweenWithUnderwaterGate(
+            targetCF,
+            function() return AttackEnabled and token == AttackToken end,
+            function(dur) farmWaitArrive(dur, token, campPos) end
+        )
+    end
+    backAtCamp = true
+end
                 end
             end)
             task.wait(AttackConfig.Cooldown)
@@ -1469,11 +1548,13 @@ local function StartBossFarm()
                     local myRoot = ensurePart()
 
                     -- Còn xa → TWEEN mượt tới gần boss (không teleport)
-                    if bossRoot and myRoot and (myRoot.Position - bossRoot.Position).Magnitude > BossOrbit.Radius + 10 then
-                        StopTween()
-                        local dest = bossRoot.Position + Vector3.new(0, BossOrbit.Height, BossOrbit.Radius)
-                        local duration = TweenTo(CFrame.new(dest), SpeedTween)
-                        bossWaitArrive(duration, token, bossRoot.Position)
+if bossRoot and myRoot and (myRoot.Position - bossRoot.Position).Magnitude > BossOrbit.Radius + 10 then
+    local dest = bossRoot.Position + Vector3.new(0, BossOrbit.Height, BossOrbit.Radius)
+    TweenWithUnderwaterGate(
+        CFrame.new(dest),
+        function() return BossFarmEnabled and token == BossFarmToken end,
+        function(dur) bossWaitArrive(dur, token, bossRoot.Position) end
+    )
                     else
                         -- Đã gần → bay vòng tròn quanh đầu boss + đánh
                         orbitAroundBoss(boss, AttackConfig.Cooldown)
@@ -1513,20 +1594,22 @@ local function StartBossFarm()
                         end
                     else
                         -- Bay tới điểm spawn boss gần nhất, treo +10 chờ respawn
-                        local waitPos = nearestBossSpawnPos()
-                        local hrp = ensurePart()
-                        if waitPos and hrp then
-                            local target = waitPos + Vector3.new(0, 10, 0)
-                            if (hrp.Position - target).Magnitude > 25 then
-                                StopTween()
-                                local duration = TweenTo(CFrame.new(target), SpeedTween)
-                                bossWaitArrive(duration, token, waitPos)
-                            elseif not tweening then
-                                hrp.CFrame = CFrame.new(target)
-                                hrp.AssemblyLinearVelocity = Vector3.zero
-                                hrp.AssemblyAngularVelocity = Vector3.zero
-                            end
-                        end
+local waitPos = nearestBossSpawnPos()
+local hrp = ensurePart()
+if waitPos and hrp then
+    local target = waitPos + Vector3.new(0, 10, 0)
+    if (hrp.Position - target).Magnitude > 25 then
+        TweenWithUnderwaterGate(
+            CFrame.new(target),
+            function() return BossFarmEnabled and token == BossFarmToken end,
+            function(dur) bossWaitArrive(dur, token, waitPos) end
+        )
+    elseif not tweening then
+        hrp.CFrame = CFrame.new(target)
+        hrp.AssemblyLinearVelocity = Vector3.zero
+        hrp.AssemblyAngularVelocity = Vector3.zero
+    end
+end
                     end
                 end
             end)
@@ -1868,31 +1951,6 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
 -- ============================================
 -- TABS TRAVEL
 -- ============================================
--- ============================================
--- UNDERWATER CITY EXIT — Tween thoát trước khi đi đảo khác
--- ============================================
-local UNDERWATER_EXIT_CF = CFrame.new(
-    61170.0469, -2, 1952.83398,
-    -0.277895927, 0, 0.960609317,
-    0, 1, 0,
-    -0.96061039, 0, -0.277893841
-)
-
--- 2 mốc không gian để phân biệt đang ở đâu trong Underwater
-local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
-local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
-
--- Bán kính check vùng (studs)
-local UNDERWATER_EXIT_RADIUS = 500
-local UNDERWATER_CITY_RADIUS = 300
-local function getLastZone()
-    local zd = player:FindFirstChild("ZoneData")
-    if not zd then return nil end
-    local lz = zd:FindFirstChild("LastZone")
-    if not lz then return nil end
-    return lz.Value
-end
-
 local function PerformIslandTween(targetCF, token)
     local function doStep(cf)
         StopTween()
