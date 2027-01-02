@@ -8,6 +8,14 @@ local RunService        = game:GetService("RunService")
 local HttpService       = game:GetService("HttpService")
 local TeleportService   = game:GetService("TeleportService")
 
+Sea1, Sea2 = false, false
+local PlaceId = game.PlaceId
+if PlaceId == 75616037906915 then
+Sea1 = true
+else 
+Sea2 = true
+end
+
 repeat task.wait() until game:IsLoaded() and Players.LocalPlayer
 local player = Players.LocalPlayer
 if player.Team == nil then
@@ -2274,6 +2282,135 @@ Tabs.Settings:AddButton({
     end
 })
 
+-- ============================================
+-- ON MOD JOIN — Cảnh báo & hành động khi Mod/Admin vào server
+-- ============================================
+-- ⚠️ THÊM USERNAME MOD/ADMIN VÀO ĐÂY (chữ thường hay hoa đều được)
+-- Ví dụ: "roblox", "SomeMod123", "AdminName", ...
+local MOD_LIST = {
+    "Jujujutv17_1",
+    "EliasSantosZ",
+    -- "ten_admin_3",
+}
+
+-- Chuyển về lowercase để so sánh không phân biệt hoa thường
+local MOD_LIST_SET = {}
+for _, n in ipairs(MOD_LIST) do
+    MOD_LIST_SET[tostring(n):lower()] = true
+end
+
+local function isModName(name)
+    if not name then return false end
+    return MOD_LIST_SET[tostring(name):lower()] == true
+end
+
+-- Track những mod đã trigger rồi → tránh spam khi join/hop nhiều lần
+local modTriggered = {}
+
+-- Action hiện tại từ dropdown
+local OnModJoinAction = "Hop server"
+
+-- Dừng mọi tính năng farm (dùng cho nhánh "Stop Farm")
+local function StopAllFeatures()
+    pcall(function() if StopAttack then StopAttack() end end)
+    pcall(function() if StopBossFarm then StopBossFarm() end end)
+    pcall(function() if StopAutoChest then StopAutoChest() end end)
+    pcall(function() if StopAutoStats then StopAutoStats() end end)
+    pcall(function() if StopAutoBuy then StopAutoBuy() end end)
+    pcall(function() if StopAutoBuso then StopAutoBuso() end end)
+    pcall(function() if StopTween then StopTween() end end)
+    -- Tắt các toggle UI để đồng bộ trạng thái
+    pcall(function() if AutoFarmlvToggle then AutoFarmlvToggle:SetValue(false) end end)
+    pcall(function() if AutoFarmBossToggle then AutoFarmBossToggle:SetValue(false) end end)
+    pcall(function() if AutoChestToggle then AutoChestToggle:SetValue(false) end end)
+    pcall(function() if AutoStatsToggle then AutoStatsToggle:SetValue(false) end end)
+    pcall(function() if BuyMeleeToggle then BuyMeleeToggle:SetValue(false) end end)
+    pcall(function() if AutoBusoToggle then AutoBusoToggle:SetValue(false) end end)
+    pcall(function() if TweenToggle then TweenToggle:SetValue(false) end end)
+end
+
+-- Khi phát hiện mod vào server
+local function OnModDetected(modName)
+    if modTriggered[modName] then return end
+    modTriggered[modName] = true
+
+    local action = OnModJoinAction or "Hop server"
+    print(("[Negen Hub] Mod detected: %s | Action: %s"):format(tostring(modName), tostring(action)))
+
+    Fluent:Notify({
+        Title = "⚠️ MOD JOINED",
+        Content = ("%s vừa vào server! Hành động: %s"):format(tostring(modName), tostring(action)),
+        Duration = 8,
+    })
+
+    -- Delay ngắn để user kịp thấy thông báo
+    task.wait(1)
+
+    if action == "Hop server" then
+        -- Gọi ServerHop có sẵn ở khối Farming
+        pcall(function() ServerHop() end)
+    elseif action == "Leave Game" then
+        -- Kick khỏi game (một số executor block Kick → fallback log)
+        local ok = pcall(function() player:Kick("Mod joined: " .. tostring(modName)) end)
+        if not ok then
+            pcall(function() game:Shutdown() end)
+        end
+    elseif action == "Stop Farm(Can Banned)" then
+        StopAllFeatures()
+        Fluent:Notify({
+            Title = "Negen Hub",
+            Content = "Đã dừng tất cả tính năng để tránh bị ban.",
+            Duration = 5,
+        })
+    else
+        -- Fallback: mặc định dừng farm (an toàn nhất)
+        StopAllFeatures()
+    end
+end
+
+-- 1) Lắng nghe mod join mới
+Players.PlayerAdded:Connect(function(plr)
+    if plr == player then return end
+    if isModName(plr.Name) then
+        task.spawn(function() OnModDetected(plr.Name) end)
+    end
+    -- Cũng check DisplayName (đề phòng mod đổi tên hiển thị)
+    if plr.DisplayName and plr.DisplayName ~= plr.Name and isModName(plr.DisplayName) then
+        task.spawn(function() OnModDetected(plr.DisplayName) end)
+    end
+end)
+
+-- 2) Check mod ĐÃ CÓ SẴN trong server lúc script load
+task.spawn(function()
+    task.wait(2)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then
+            if isModName(plr.Name) then
+                OnModDetected(plr.Name)
+            elseif plr.DisplayName and isModName(plr.DisplayName) then
+                OnModDetected(plr.DisplayName)
+            end
+        end
+    end
+end)
+
+-- 3) Dropdown chọn hành động
+local OnModJoinDropdown = Tabs.Settings:AddDropdown("On Mod Join Dropdown", {
+    Title = "On Mod Join",
+    Values = {"Hop server", "Leave Game", "Stop Farm(Can Banned)"},
+    Multi = false,
+    Default = 1,
+})
+
+OnModJoinDropdown:OnChanged(function(Value)
+    if type(Value) == "table" then
+        OnModJoinAction = Value[1]
+    else
+        OnModJoinAction = Value
+    end
+    Config.OnModJoin = OnModJoinAction
+    QueueSave()
+end)
 -- ============================================
 -- KHÔI PHỤC CONFIG ĐÃ LƯU (chạy sau khi tạo xong UI)
 -- ============================================
