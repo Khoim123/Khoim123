@@ -954,10 +954,17 @@ local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
 local UNDERWATER_EXIT_RADIUS = 500
 local UNDERWATER_CITY_RADIUS = 300
 
---[[ Tween tới đích, tự động qua Underwater Exit CF nếu đang ở Underwater City và đích là khu Fishman (X > 50000)]]
+--[[ Tween tới đích, tự động qua Underwater Exit CF nếu đang ở Underwater City proper ]]
 local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
     local targetPos = targetCF.Position
-    local needExit = (getLastZone() == "Underwater City") and (targetPos.X > 50000)
+    local hrpNow = ensurePart()
+    local myPos  = hrpNow and hrpNow.Position or Vector3.zero
+
+    -- CHỈ coi là "đang trong Underwater City thật" nếu ở gần toạ độ city (3898, 14.6, -1950)
+    -- Đứng ở Fishman Island (X~61000) hay đảo thường KHÔNG bị tính là "trong city"
+    local inCityProper = (myPos - UNDERWATER_CITY.Position).Magnitude <= 800
+    local targetAtFishman = targetPos.X > 50000
+    local needExit = inCityProper and targetAtFishman
 
     if needExit then
         _underwaterGate = true
@@ -988,6 +995,13 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
         end
         if not isActiveFn() then return end
     end
+
+    StopTween()
+    local dur2 = TweenTo(targetCF, SpeedTween)
+    if arriveAfterFn then
+        arriveAfterFn(dur2)
+    end
+end
 
     StopTween()
     local dur2 = TweenTo(targetCF, SpeedTween)
