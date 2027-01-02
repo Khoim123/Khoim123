@@ -489,7 +489,7 @@ local function checklv()
      Number = 1,
      Table = "MagmaQuest",
      }
-     elseif lv >= 325 and lv < 400 then
+     elseif lv >= 325 and lv < 375 then
      return {
      npcquest = "The Mayor",
      npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
@@ -497,6 +497,24 @@ local function checklv()
      mobcf = CFrame.new(-5917.7041, 75.9284897, 8844.56934, 0.499959469, -0, -0.866048813, 0, 1, -0, 0.866048813, 0, 0.499959469),
      Number = 2,
      Table = "MagmaQuest",
+     }
+     elseif lv >= 375 and lv < 400 then
+     return {
+     npcquest = "King Neptune",
+     npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
+     mob = "Fishman Warrior",
+     mobcf = CFrame.new(60788.9023, 21.9492188, 1526.11133, -0.410564542, 0, -0.911831498, 0, 1, 0, 0.911831498, 0, -0.410564542),
+     Number = 1,
+     Table = "FishmanQuest",
+     }
+     elseif lv >= 400 and lv < 450 then
+     return {
+     npcquest = "King Neptune",
+     npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
+     mob = "Fishman Commando",
+     mobcf = CFrame.new(61697.8984, 22.0800781, 1519.11133, -0.99726367, 0, 0.0739273354, 0, 1, 0, -0.0739273354, 0, -0.99726367),
+     Number = 2,
+     Table = "FishmanQuest",
      }
     end
     return nil
