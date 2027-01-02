@@ -1,4 +1,3 @@
---@ArceusMetadata:OnAmITwnMCUUXjByOwNfMHZAY1JlDEU/YyNSfHNDDlgIAhEaZ0BDRQcQPF1nCgl9QEUAR3FkSEFyGWcrJAQTKFpKERIkVhUiICYkITowORReemdqTABgYklzVX8WESwiL1w7aU9CSwEQGVxpWBQAVFpAX3BUWXpLQQ5GJjAbVmgXMD0sFzMgWkoCAmpIDnFkcndgZXN1UwkqOT9WDHZ2B21GJV0VLjMjEXN6QgBRXl5GDXNXSw==
 local UserInputService  = game:GetService("UserInputService")
 local TweenService      = game:GetService("TweenService")
 local Players           = game:GetService("Players")
@@ -240,68 +239,68 @@ local connection: RBXScriptConnection? = nil
 local tweening = false
 
 function StopTween(): boolean
-	local wasTweening = tweening
-	tweening = false
-	if connection then
-		connection:Disconnect()
-		connection = nil
-	end
-	return wasTweening
+    local wasTweening = tweening
+    tweening = false
+    if connection then
+        connection:Disconnect()
+        connection = nil
+    end
+    return wasTweening
 end
 
 function TweenTo(target: CFrame, speed: number, easing: ((number) -> number)?): number
-	assert(typeof(target) == "CFrame", "TweenTo: tham số 1 phải là CFrame")
-	assert(type(speed) == "number" and speed > 0, "TweenTo: tốc độ phải là số dương (studs/s)")
+    assert(typeof(target) == "CFrame", "TweenTo: tham số 1 phải là CFrame")
+    assert(type(speed) == "number" and speed > 0, "TweenTo: tốc độ phải là số dương (studs/s)")
 
-	if tweening then
-		StopTween()
-	end
+    if tweening then
+        StopTween()
+    end
 
-	local startCF = part.CFrame
-	local distance = (target.Position - startCF.Position).Magnitude
+    local startCF = part.CFrame
+    local distance = (target.Position - startCF.Position).Magnitude
 
-	if distance < 1e-4 then
-		part.CFrame = target
-		return 0
-	end
+    if distance < 1e-4 then
+        part.CFrame = target
+        return 0
+    end
 
-	local duration = distance / speed
-	local ease = easing or function(a: number): number
-		return a
-	end
+    local duration = distance / speed
+    local ease = easing or function(a: number): number
+        return a
+    end
 
-	local elapsed = 0
-	tweening = true
+    local elapsed = 0
+    tweening = true
 
-	connection = RunService.Heartbeat:Connect(function(dt: number)
-		if not part or part.Parent == nil then
-			StopTween()
-			return
-		end
+    connection = RunService.Heartbeat:Connect(function(dt: number)
+        if not part or part.Parent == nil then
+            StopTween()
+            return
+        end
 
-		elapsed += dt
-		local alpha = math.clamp(elapsed / duration, 0, 1)
+        elapsed += dt
+        local alpha = math.clamp(elapsed / duration, 0, 1)
 
-		part.CFrame = startCF:Lerp(target, ease(alpha))
+        part.CFrame = startCF:Lerp(target, ease(alpha))
 
-		if alpha >= 1 then
-			part.CFrame = target
-			StopTween()
-		end
-	end)
+        if alpha >= 1 then
+            part.CFrame = target
+            StopTween()
+        end
+    end)
 
-	return duration
+    return duration
 end
 
 -- ============================================
 -- TABS
 -- ============================================
 local Tabs = {
-	Shop = Window:AddTab({ Title = "Shop" }),
+    Shop = Window:AddTab({ Title = "Shop" }),
     SettingsFarm = Window:AddTab({ Title = "Settings Farm" }),
-    LocalPlayertabs = Window:AddTab({ Title = "LocalPlayer",Icon = ""}),
+    LocalPlayertabs = Window:AddTab({ Title = "LocalPlayer", Icon = "" }),
     Farming = Window:AddTab({ Title = "Farming", Icon = "" }),
-    Travel = Window:AddTab({ Title = "Travel",Icon = "" }),
+    Travel = Window:AddTab({ Title = "Travel", Icon = "" }),
     Settings = Window:AddTab({ Title = "Settings", Icon = "settings" })
 }
 
@@ -391,131 +390,131 @@ local function checklv()
             NoQuest = true, -- cờ báo cho vòng farm: bỏ qua bước quest
         }
     elseif lv >= 40 and lv < 60 then
-    return {
-    	npcquest = "Pirate Adventurer",
-        npccf = CFrame.new(-1141.07495, 4.0999999, 3831.55005, 0.965929627, -0, -0.258804798, 0, 1, -0, 0.258804798, 0, 0.965929627),
-        mob = "Brute",
-        mobcf = CFrame.new(-1048.64343, 13.6913252, 4405.35938, 0.999391913, -0, -0.0348687991, 0, 1, -0, 0.0348687991, 0, 0.999391913),
-        Number = 2,
-        Table = "BuggyQuest1",
+        return {
+            npcquest = "Pirate Adventurer",
+            npccf = CFrame.new(-1141.07495, 4.0999999, 3831.55005, 0.965929627, -0, -0.258804798, 0, 1, -0, 0.258804798, 0, 0.965929627),
+            mob = "Brute",
+            mobcf = CFrame.new(-1048.64343, 13.6913252, 4405.35938, 0.999391913, -0, -0.0348687991, 0, 1, -0, 0.0348687991, 0, 0.999391913),
+            Number = 2,
+            Table = "BuggyQuest1",
         }
-     elseif lv >= 60 and lv < 75 then
-     return {
-     npcquest = "Desert Adventurer",
-     npccf = CFrame.new(894.489014, 5.13999987, 4392.43408, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693),
-     mob = "Desert Bandit",
-     mobcf = CFrame.new(931.704895, 5.14744186, 4534.03271, 1, 0, 0, 0, 1, 0, 0, 0, 1),
-     Number = 1,
-     Table = "DesertQuest",
-     }
-     elseif lv >=75 and lv < 90 then
-     return {
-     npcquest = "Desert Adventurer",
-     npccf = CFrame.new(894.489014, 5.13999987, 4392.43408, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693),
-     mob = "Desert Officer",
-     mobcf = CFrame.new(1664.67639, 18.7478714, 4317.79102, -0.341745615, 0, 0.939792514, 0, 1, 0, -0.939792514, 0, -0.341745615),
-     Number = 2,
-     Table = "DesertQuest",
-      }	
-     elseif lv >= 90 and lv < 100 then
-     return {
-     npcquest = "Villager",
-     npccf = CFrame.new(1389.74402, 86.1360016, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685),
-     mob = "Snow Bandit",
-     mobcf = CFrame.new(1381.32471, 85.9705887, -1464.94336, -0.965929747, 0, 0.258804798, 0, 1, 0, -0.258804798, 0, -0.965929747),
-     Number = 1,
-     Table = "SnowQuest",
-     }
-     elseif lv >= 100 and lv < 120 then
-     return {
-     npcquest = "Villager",
-     npccf = CFrame.new(1389.74402, 86.1360016, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685),
-     mob = "Snowman",
-     mobcf = CFrame.new(1035.97852, 104.463905, -1489.35962, -0.707134247, 0, 0.707079291, 0, 1, 0, -0.707079291, 0, -0.707134247),
-     Number = 2,
-     Table = "SnowQuest",
-     }
-     elseif lv >= 120 and lv < 150 then
-     return {
-     npcquest = "Marine",
-     npccf = CFrame.new(-5039.58594, 27.3500004, 4324.68018, 0, 0, -1, 0, 1, 0, 1, 0, 0),
-     mob = "Chief Petty Officer",
-     mobcf = CFrame.new(-4923.10742, 24.5, 4076.94165, -0.996191859, 0, 0.0871884301, 0, 1, 0, -0.0871884301, 0, -0.996191859),
-     Number = 1,
-     Table = "MarineQuest2",
-     }
-     elseif lv >= 150 and lv < 175 then
-     return {
-     npcquest = "Sky Adventurer",
-     npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
-     mob = "Sky Bandit",
-     mobcf = CFrame.new(-4944.96875, 281.914551, -2784.90552, 0.992550731, -0, -0.121831827, 0, 1, -0, 0.121831827, 0, 0.992550731),
-     Number = 1,
-     Table = "SkyQuest",
-     }
-     elseif lv >= 175 and lv < 250 then
-     return {
-     npcquest = "Sky Adventurer",
-     npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
-     mob = "Dark Master",
-     mobcf = CFrame.new(-5171.18018, 387.350006, -2243.01416, 0.358377755, 0, 0.933576643, 0, 1, 0, -0.933576643, 0, 0.358377755),
-     Number = 2,
-     Table = "SkyQuest",
-     }
-     elseif lv >= 250 and lv < 275 then
-     return {
-     npcquest = "Colosseum Quest Giver",
-     npccf = CFrame.new(-1580.047, 6.08704805, -2986.4751, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298),
-     mob = "Toga Warrior",
-     mobcf = CFrame.new(-1799.86157, 11.8789568, -2852.52515, -0.829036593, 0, -0.559194624, 0, 1, 0, 0.559194624, 0, -0.829036593),
-     Number = 1,
-     Table = "ColosseumQuest",
-     }
-     elseif lv >= 275 and lv < 300 then
-     return {
-     npcquest = "Colosseum Quest Giver",
-     npccf = CFrame.new(-1580.047, 6.08704805, -2986.4751, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298),
-     mob = "Gladiator",
-     mobcf = CFrame.new(-1483.70422, 11.9462433, -3195.21216, -0.92051065, 0, -0.390717506, 0, 1, 0, 0.390717506, 0, -0.92051065),
-     Number = 2,
-     Table = "ColosseumQuest",
-     }
-     elseif lv >= 300 and lv < 325 then
-     return {
-     npcquest = "The Mayor",
-     npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
-     mob = "Military Soldier",
-     mobcf = CFrame.new(-5565.60156, 13.1000175, 8327.56934, -0.838688731, 0, -0.544611216, 0, 1, 0, 0.544611216, 0, -0.838688731),
-     Number = 1,
-     Table = "MagmaQuest",
-     }
-     elseif lv >= 325 and lv < 375 then
-     return {
-     npcquest = "The Mayor",
-     npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
-     mob = "Military Spy",
-     mobcf = CFrame.new(-5917.7041, 75.9284897, 8844.56934, 0.499959469, -0, -0.866048813, 0, 1, -0, 0.866048813, 0, 0.499959469),
-     Number = 2,
-     Table = "MagmaQuest",
-     }
-     elseif lv >= 375 and lv < 400 then
-     return {
-     npcquest = "King Neptune",
-     npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
-     mob = "Fishman Warrior",
-     mobcf = CFrame.new(60788.9023, 21.9492188, 1526.11133, -0.410564542, 0, -0.911831498, 0, 1, 0, 0.911831498, 0, -0.410564542),
-     Number = 1,
-     Table = "FishmanQuest",
-     }
-     elseif lv >= 400 and lv < 450 then
-     return {
-     npcquest = "King Neptune",
-     npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
-     mob = "Fishman Commando",
-     mobcf = CFrame.new(61697.8984, 22.0800781, 1519.11133, -0.99726367, 0, 0.0739273354, 0, 1, 0, -0.0739273354, 0, -0.99726367),
-     Number = 2,
-     Table = "FishmanQuest",
-     }
+    elseif lv >= 60 and lv < 75 then
+        return {
+            npcquest = "Desert Adventurer",
+            npccf = CFrame.new(894.489014, 5.13999987, 4392.43408, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693),
+            mob = "Desert Bandit",
+            mobcf = CFrame.new(931.704895, 5.14744186, 4534.03271, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+            Number = 1,
+            Table = "DesertQuest",
+        }
+    elseif lv >= 75 and lv < 90 then
+        return {
+            npcquest = "Desert Adventurer",
+            npccf = CFrame.new(894.489014, 5.13999987, 4392.43408, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693),
+            mob = "Desert Officer",
+            mobcf = CFrame.new(1664.67639, 18.7478714, 4317.79102, -0.341745615, 0, 0.939792514, 0, 1, 0, -0.939792514, 0, -0.341745615),
+            Number = 2,
+            Table = "DesertQuest",
+        }
+    elseif lv >= 90 and lv < 100 then
+        return {
+            npcquest = "Villager",
+            npccf = CFrame.new(1389.74402, 86.1360016, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685),
+            mob = "Snow Bandit",
+            mobcf = CFrame.new(1381.32471, 85.9705887, -1464.94336, -0.965929747, 0, 0.258804798, 0, 1, 0, -0.258804798, 0, -0.965929747),
+            Number = 1,
+            Table = "SnowQuest",
+        }
+    elseif lv >= 100 and lv < 120 then
+        return {
+            npcquest = "Villager",
+            npccf = CFrame.new(1389.74402, 86.1360016, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685),
+            mob = "Snowman",
+            mobcf = CFrame.new(1035.97852, 104.463905, -1489.35962, -0.707134247, 0, 0.707079291, 0, 1, 0, -0.707079291, 0, -0.707134247),
+            Number = 2,
+            Table = "SnowQuest",
+        }
+    elseif lv >= 120 and lv < 150 then
+        return {
+            npcquest = "Marine",
+            npccf = CFrame.new(-5039.58594, 27.3500004, 4324.68018, 0, 0, -1, 0, 1, 0, 1, 0, 0),
+            mob = "Chief Petty Officer",
+            mobcf = CFrame.new(-4923.10742, 24.5, 4076.94165, -0.996191859, 0, 0.0871884301, 0, 1, 0, -0.0871884301, 0, -0.996191859),
+            Number = 1,
+            Table = "MarineQuest2",
+        }
+    elseif lv >= 150 and lv < 175 then
+        return {
+            npcquest = "Sky Adventurer",
+            npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
+            mob = "Sky Bandit",
+            mobcf = CFrame.new(-4944.96875, 281.914551, -2784.90552, 0.992550731, -0, -0.121831827, 0, 1, -0, 0.121831827, 0, 0.992550731),
+            Number = 1,
+            Table = "SkyQuest",
+        }
+    elseif lv >= 175 and lv < 250 then
+        return {
+            npcquest = "Sky Adventurer",
+            npccf = CFrame.new(-4839.52979, 716.369019, -2619.44189, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268),
+            mob = "Dark Master",
+            mobcf = CFrame.new(-5171.18018, 387.350006, -2243.01416, 0.358377755, 0, 0.933576643, 0, 1, 0, -0.933576643, 0, 0.358377755),
+            Number = 2,
+            Table = "SkyQuest",
+        }
+    elseif lv >= 250 and lv < 275 then
+        return {
+            npcquest = "Colosseum Quest Giver",
+            npccf = CFrame.new(-1580.047, 6.08704805, -2986.4751, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298),
+            mob = "Toga Warrior",
+            mobcf = CFrame.new(-1799.86157, 11.8789568, -2852.52515, -0.829036593, 0, -0.559194624, 0, 1, 0, 0.559194624, 0, -0.829036593),
+            Number = 1,
+            Table = "ColosseumQuest",
+        }
+    elseif lv >= 275 and lv < 300 then
+        return {
+            npcquest = "Colosseum Quest Giver",
+            npccf = CFrame.new(-1580.047, 6.08704805, -2986.4751, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298),
+            mob = "Gladiator",
+            mobcf = CFrame.new(-1483.70422, 11.9462433, -3195.21216, -0.92051065, 0, -0.390717506, 0, 1, 0, 0.390717506, 0, -0.92051065),
+            Number = 2,
+            Table = "ColosseumQuest",
+        }
+    elseif lv >= 300 and lv < 325 then
+        return {
+            npcquest = "The Mayor",
+            npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
+            mob = "Military Soldier",
+            mobcf = CFrame.new(-5565.60156, 13.1000175, 8327.56934, -0.838688731, 0, -0.544611216, 0, 1, 0, 0.544611216, 0, -0.838688731),
+            Number = 1,
+            Table = "MagmaQuest",
+        }
+    elseif lv >= 325 and lv < 375 then
+        return {
+            npcquest = "The Mayor",
+            npccf = CFrame.new(-5313.37012, 10.9499998, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469),
+            mob = "Military Spy",
+            mobcf = CFrame.new(-5917.7041, 75.9284897, 8844.56934, 0.499959469, -0, -0.866048813, 0, 1, -0, 0.866048813, 0, 0.499959469),
+            Number = 2,
+            Table = "MagmaQuest",
+        }
+    elseif lv >= 375 and lv < 400 then
+        return {
+            npcquest = "King Neptune",
+            npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
+            mob = "Fishman Warrior",
+            mobcf = CFrame.new(60788.9023, 21.9492188, 1526.11133, -0.410564542, 0, -0.911831498, 0, 1, 0, 0.911831498, 0, -0.410564542),
+            Number = 1,
+            Table = "FishmanQuest",
+        }
+    elseif lv >= 400 and lv < 450 then
+        return {
+            npcquest = "King Neptune",
+            npccf = CFrame.new(61121.1094, 17.9529991, 1564.526, -0.913477898, 0, -0.406888306, 0, 1, 0, 0.406888306, 0, -0.913477898),
+            mob = "Fishman Commando",
+            mobcf = CFrame.new(61697.8984, 22.0800781, 1519.11133, -0.99726367, 0, 0.0739273354, 0, 1, 0, -0.0739273354, 0, -0.99726367),
+            Number = 2,
+            Table = "FishmanQuest",
+        }
     end
     return nil
 end
@@ -537,7 +536,10 @@ local IslandPos = {
     ["Jungle"]         = CFrame.new(-1459.729126, 23.247412, 269.513733),
     ["Frozen Village"] = CFrame.new(1170.840088, 87.667671, -1329.679932),
     ["Mob Leader Island"] = CFrame.new(-2856.407471, 13.894659, 5483.343262),
-    ["UnderWater City"] = CFrame.new(4049.855225, 16.845062, -1809.881104),
+    -- Bên trong Underwater City thật (gần King Neptune) — Travel tự đi qua cổng
+    ["UnderWater City"] = CFrame.new(61121.1094, 21, 1564.526),
+    -- Đảo mặt biển có cổng vào Underwater City (toạ độ cũ của "UnderWater City")
+    ["Underwater Portal"] = CFrame.new(4049.855225, 16.845062, -1809.881104),
     ["Skylands 1"] = CFrame.new(-4785.531738, 718.083679, -2621.740723),
     ["Skylands 2"] = CFrame.new(-4694.217773, 845.672363, -1909.642456),
     ["Skylands 3"]       = CFrame.new(-7704.222656, 5620.876465, -1841.170776),
@@ -545,7 +547,8 @@ local IslandPos = {
 
 local IslandNames = {
     "Windmill","Marine Start","Colosseum","Prison", "Fountain City", "Desert", "Pirate Village","Magma Village",
-    "MiddleTown", "Marine Fortress", "Jungle", "Frozen Village","Mob Leader Island","UnderWater City", "Skylands 1","Skylands 2","Skylands 3",
+    "MiddleTown", "Marine Fortress", "Jungle", "Frozen Village","Mob Leader Island","UnderWater City","Underwater Portal",
+    "Skylands 1","Skylands 2","Skylands 3",
 }
 
 -- ============================================
@@ -597,6 +600,7 @@ local function getLastZone()
     if not lz then return nil end
     return lz.Value
 end
+
 -- ============================================
 -- QUEST: KIỂM TRA & NHẬN TỪ XA
 -- ============================================
@@ -836,35 +840,51 @@ end
 
 -- ============================================
 -- SKY HOVER: TỰ BẬT/TẮT THEO AUTO FARM LEVEL
--- Bay lơ lửng tại mobcf + 10 studs khi farm đang rảnh
+-- Bay lơ lửng tại mobcf + SkyHoverHeight khi farm đang rảnh
 -- ============================================
 local SkyHoverEnabled = false
 local SkyHoverHeight = 30 -- muốn cao hơn thì sửa số này
-local _underwaterGate = false
+local _underwaterGate = false -- true khi đang chạy cổng vào/ra Underwater City
+local underwaterGateToken = 0
 
+-- ============================================
+-- UNDERWATER CITY — toạ độ & cách nhận diện
+-- Vùng Underwater City (UC) thật nằm ở X > 50000 (vùng quest Fishman).
+-- Hòn đảo mặt biển ở (4050, 17, -1810) chỉ có CỔNG để vào UC.
+-- ============================================
+local UNDERWATER_ZONE_NAME = "Underwater City" -- giá trị ZoneData.LastZone khi đang trong UC
+local ZONE_TIMEOUT         = 5                 -- giây chờ server đổi zone sau khi chạm cổng
+local EXIT_ZONE_TIMEOUT    = 3                 -- giây chờ server đổi zone sau khi tới điểm exit
+local PORTAL_RETRIES       = 2                 -- số lần chạm cổng nếu zone không đổi
+
+local UNDERWATER_X_MIN = 50000 -- HumanoidRootPart.Position.X > số này = đang ở trong UC
+
+-- Điểm trung chuyển BÊN TRONG UC: nơi tới sau khi vào, và nơi đứng để ra
 local UNDERWATER_EXIT_CF = CFrame.new(
     61170.0469, -2, 1952.83398,
     -0.277895927, 0, 0.960609317,
     0, 1, 0,
     -0.96061039, 0, -0.277893841
 )
+-- Cổng trên đảo mặt biển (trùng IslandPos["Underwater Portal"])
 local UNDERWATER_CITY_PORTAL = CFrame.new(4049.855225, 16.845062, -1809.881104)
--- Box vùng "đảo cổng Underwater" (theo toạ độ bạn đưa)
-local PORTAL_BOX_MIN = Vector3.new(3767.932861, 0.647305, -2068.786865)
-local PORTAL_BOX_MAX = Vector3.new(4405.756836, 115.544853, -1534.987671)
+-- Điểm lùi ra 15 studs trước khi chạm lại cổng
+local PORTAL_BACKOFF_CF = UNDERWATER_CITY_PORTAL + Vector3.new(0, 15, 0)
 
-local function inUnderwaterPortalBox(pos)
-    return pos.X >= PORTAL_BOX_MIN.X and pos.X <= PORTAL_BOX_MAX.X
-       and pos.Y >= PORTAL_BOX_MIN.Y and pos.Y <= PORTAL_BOX_MAX.Y
-       and pos.Z >= PORTAL_BOX_MIN.Z and pos.Z <= PORTAL_BOX_MAX.Z
+local function inUnderwaterRegion(pos)
+    return pos.X > UNDERWATER_X_MIN
 end
 
-local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
-local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
+-- Server đã coi mình đang ở trong UC chưa
+local function zoneIsUnderwater()
+    return getLastZone() == UNDERWATER_ZONE_NAME
+end
 
-local UNDERWATER_EXIT_RADIUS = 500
-local UNDERWATER_CITY_RADIUS = 300
-
+-- Vị trí HumanoidRootPart có đang ở trong UC không
+local function positionInUnderwater()
+    local hrp = ensurePart()
+    return hrp ~= nil and inUnderwaterRegion(hrp.Position)
+end
 
 local skyHoverConn = nil
 local skyHoverCF = nil
@@ -906,16 +926,18 @@ local function StartSkyHover()
     lastSkyRefresh = 0
 
     if skyHoverConn then skyHoverConn:Disconnect() end
-skyHoverConn = RunService.Heartbeat:Connect(function()
-    if not SkyHoverEnabled or not skyHoverCF then return end
-    if _underwaterGate then return end
+    skyHoverConn = RunService.Heartbeat:Connect(function()
+        if not SkyHoverEnabled or not skyHoverCF then return end
+        -- Đang chạy cổng vào/ra Underwater City → nhường
+        if _underwaterGate then return end
 
-    -- CHỈ nhường cho Underwater gate nếu player đang THỰC SỰ trong lòng Underwater City
-    local rootNow = ensurePart()
-    if rootNow and (rootNow.Position - UNDERWATER_CITY.Position).Magnitude <= 800
-       and skyHoverCF.Position.X > 50000 then
-        return
-    end
+        -- Mình và bãi quái đang khác phía cửa Underwater City (mình ngoài / bãi trong,
+        -- hoặc ngược lại) → KHÔNG snap hay tween thẳng tới bãi, để vòng farm tự đi qua cổng
+        local rootNow = ensurePart()
+        if rootNow and inUnderwaterRegion(rootNow.Position) ~= inUnderwaterRegion(skyHoverCF.Position) then
+            return
+        end
+
         -- Đang bay du lịch (Tween To Island) → nhường chỗ
         if AutoTweenEnabled then return end
         -- Đang bám đánh quái → nhường vị trí cho farm
@@ -935,6 +957,12 @@ skyHoverConn = RunService.Heartbeat:Connect(function()
             if newCF then
                 if (newCF.Position - skyHoverCF.Position).Magnitude > 50 then
                     skyHoverCF = newCF
+                    -- Bãi mới nằm khác phía cửa UC với mình (vd. vừa lên 375, bãi chuyển sang Fishman)
+                    -- → không tween xuyên, để vòng farm tự đi qua cổng
+                    local r = ensurePart()
+                    if r and inUnderwaterRegion(r.Position) ~= inUnderwaterRegion(newCF.Position) then
+                        return
+                    end
                     StopTween()
                     TweenTo(newCF, SpeedTween)
                     return
@@ -964,25 +992,48 @@ skyHoverConn = RunService.Heartbeat:Connect(function()
 end
 
 -- ============================================
--- UNDERWATER CITY EXIT & ZONE GATE (dùng chung cho Travel + Farm Fishman)
+-- UNDERWATER CITY: VÔ / RA (dùng chung cho Travel + Farm Level + Farm Boss)
 -- ============================================
+--[[
+  TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
 
---[[ Tween tới đích; tự xử lý Underwater City:
-     - At Fishman rồi  → tween thẳng
-     - At city proper  → exit CF → 2s → tween tới Fishman
-     - At đảo khác     → portal 4049 → chờ zone → exit CF → 2s → tween tới Fishman
+  Tự xử lý 4 trường hợp, dựa trên vị trí (X > 50000 = trong UC):
+    1) Đích và mình cùng phía (cùng trong UC hoặc cùng ngoài UC) → tween thẳng tới đích
+    2) Đích trong UC, mình ở ngoài:
+       - zone đã là "Underwater City" → tween tới điểm trung chuyển EXIT_CF → chờ 2s → tới đích
+       - zone chưa là → chạm cổng → chờ server đổi zone (tối đa PORTAL_RETRIES lần chạm)
+                       → chờ 0.3s → EXIT_CF → chờ 2s → tới đích
+    3) Đích ở ngoài, mình trong UC:
+       - zone không còn là "Underwater City" → tween thẳng tới đích
+       - zone còn là → tới EXIT_CF → chờ server đổi zone → tới đích
+
+  Trong lúc chạy cổng, cờ _underwaterGate = true để Sky Hover không giật người về bãi.
 ]]
 local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
-    local targetPos = targetCF.Position
+    -- Tính năng đã bị tắt giữa chừng (vd. vừa bật Travel khi đang farm) → không tween gì nữa
+    if not isActiveFn() then return end
+
     local hrpNow = ensurePart()
     local myPos  = hrpNow and hrpNow.Position or Vector3.zero
+    local targetInUC = inUnderwaterRegion(targetCF.Position)
+    local meInUC     = inUnderwaterRegion(myPos)
 
-    local targetAtFishman = targetPos.X > 50000
-    local atFishman       = myPos.X > 50000
-    local inPortalBox     = inUnderwaterPortalBox(myPos)
-    local zone            = getLastZone()
+    -- 1) Cùng phía → không cần cổng
+    if targetInUC == meInUC then
+        StopTween()
+        local dur = TweenTo(targetCF, SpeedTween)
+        if arriveAfterFn then arriveAfterFn(dur) end
+        return
+    end
 
-    local function step(cf, waitAfter)
+    local function notify(content, duration)
+        Fluent:Notify({ Title = "Negen Hub", Content = content, Duration = duration or 3 })
+    end
+
+    -- Tween tới cf rồi chờ tới nơi (≤ 10 studs) hoặc hết thời gian.
+    -- breakFn trả về true (zone vừa đổi, vừa bị portal dịch chuyển...) → dừng tween luôn,
+    -- tránh tween kéo người ngược về sau khi server đã teleport.
+    local function step(cf, waitAfter, breakFn)
         if not isActiveFn() then return false end
         StopTween()
         local dur = TweenTo(cf, SpeedTween)
@@ -992,63 +1043,98 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
             local h = ensurePart()
             if not h then break end
             if (h.Position - cf.Position).Magnitude <= 10 then break end
+            if breakFn and breakFn() then
+                StopTween()
+                break
+            end
         end
         if not isActiveFn() then return false end
         if waitAfter and waitAfter > 0 then task.wait(waitAfter) end
         return isActiveFn()
     end
 
-    local function waitUnderwaterZone()
+    -- Chờ server đổi zone, tối đa timeout giây
+    local function waitFor(doneFn, timeout)
         local t0 = os.clock()
-        while isActiveFn() and os.clock() - t0 < 5 do
-            if getLastZone() == "Underwater City" then return true end
+        while isActiveFn() and os.clock() - t0 < (timeout or ZONE_TIMEOUT) do
+            if doneFn() then return true end
             task.wait(0.2)
         end
         return false
     end
 
-    if targetAtFishman and not atFishman then
-        _underwaterGate = true
-        local ok
+    -- "Đã vào / đã ra" tính theo zone HOẶC vị trí:
+    -- nếu portal tự dịch chuyển mình mà zone cập nhật trễ vẫn nhận ra được
+    local function enteredUC()
+        return zoneIsUnderwater() or positionInUnderwater()
+    end
+    local function leftUC()
+        return not zoneIsUnderwater() or not positionInUnderwater()
+    end
 
-        if inPortalBox and zone == "Underwater City" then
-            -- Đảo cổng + đã vào Underwater City → exit CF
-            Fluent:Notify({
-                Title = "Negen Hub",
-                Content = "Đang trong Underwater City — tween tới exit trước...",
-                Duration = 3
-            })
-            ok = step(UNDERWATER_EXIT_CF, 2)
-        else
-            -- Đảo cổng (chưa vào) hoặc đảo khác → portal 4049 → chờ zone → exit CF
-            if inPortalBox then
-                Fluent:Notify({
-                    Title = "Negen Hub",
-                    Content = "Đang ở đảo cổng — đi vào portal Underwater trước...",
-                    Duration = 3
-                })
-            else
-                Fluent:Notify({
-                    Title = "Negen Hub",
-                    Content = "Đang ở đảo khác — tween tới portal Underwater trước...",
-                    Duration = 3
-                })
-            end
-            ok = step(UNDERWATER_CITY_PORTAL, 0)
-            if ok then waitUnderwaterZone() end
-            if ok then task.wait(0.3) end
-            if ok then ok = step(UNDERWATER_EXIT_CF, 2) end
+    -- 2) Vào UC
+    local function enterUnderwater()
+        if zoneIsUnderwater() then
+            -- Server đã coi mình ở UC (vừa chạm cổng / vừa ra khỏi UC) → khỏi đi cổng nữa
+            notify("Zone đã là Underwater City — tween tới điểm trung chuyển trong UC...")
+            return step(UNDERWATER_EXIT_CF, 2)
         end
 
-        _underwaterGate = false
-        if not ok then return end
+        notify("Đang ở ngoài Underwater City — đi tới cổng để vào...")
+        local entered = false
+        for attempt = 1, PORTAL_RETRIES do
+            if not step(UNDERWATER_CITY_PORTAL, 0, enteredUC) then return false end
+            entered = waitFor(enteredUC)
+            if entered then break end
+            if attempt < PORTAL_RETRIES then
+                notify(("Chạm cổng mà zone chưa đổi (%d/%d) — lùi ra rồi chạm lại..."):format(attempt, PORTAL_RETRIES))
+                if not step(PORTAL_BACKOFF_CF, 0.3) then return false end
+            end
+        end
+        if not entered then
+            notify(("Zone vẫn chưa đổi sau %d lần chạm cổng — vẫn tween vào UC theo vị trí."):format(PORTAL_RETRIES), 5)
+            return step(UNDERWATER_EXIT_CF, 2)
+        end
+
+        task.wait(0.3) -- chờ server xử lý xong portal rồi mới tween tiếp
+        return step(UNDERWATER_EXIT_CF, 2)
     end
 
+    -- 3) Ra UC
+    local function exitUnderwater()
+        if not zoneIsUnderwater() then
+            return true -- server không còn coi mình ở UC → đi thẳng
+        end
+        notify("Đang trong Underwater City — đi tới điểm exit để ra trước...")
+        if not step(UNDERWATER_EXIT_CF, 0, leftUC) then return false end
+        if waitFor(leftUC, EXIT_ZONE_TIMEOUT) then
+            notify("Đã ra khỏi Underwater City — tween tới đích...")
+            return true
+        end
+        if not isActiveFn() then return false end
+        notify("Đã tới exit mà zone chưa cập nhật — vẫn tween thẳng tới đích.", 4)
+        return true
+    end
+
+    underwaterGateToken += 1
+    local gateToken = underwaterGateToken
+    _underwaterGate = true
+    local ok
+    if targetInUC then
+        ok = enterUnderwater()
+    else
+        ok = exitUnderwater()
+    end
+    -- Chỉ cổng mới nhất mới được tắt cờ (tránh cổng cũ, vừa bị tắt farm, dập cờ của cổng vừa khởi động lại)
+    if underwaterGateToken == gateToken then
+        _underwaterGate = false
+    end
+    if not ok then return end
+
+    -- 4) Tới đích
     StopTween()
     local dur2 = TweenTo(targetCF, SpeedTween)
-    if arriveAfterFn then
-        arriveAfterFn(dur2)
-    end
+    if arriveAfterFn then arriveAfterFn(dur2) end
 end
 
 local function StartAttack()
@@ -1075,19 +1161,19 @@ local function StartAttack()
 
     task.spawn(function()
         -- Bay tới bãi quái MỘT LẦN lúc bật (nếu đang ở xa)
-local quest = checklv()
-if quest then
-    local hrp = ensurePart()
-    local campPos = quest.mobcf.Position
-    if hrp and (hrp.Position - campPos).Magnitude > 40 then
-        local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
-        TweenWithUnderwaterGate(
-            targetCF,
-            function() return AttackEnabled and token == AttackToken end,
-            function(dur) farmWaitArrive(dur, token, campPos) end
-        )
-    end
-end
+        local quest = checklv()
+        if quest then
+            local hrp = ensurePart()
+            local campPos = quest.mobcf.Position
+            if hrp and (hrp.Position - campPos).Magnitude > 40 then
+                local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
+                TweenWithUnderwaterGate(
+                    targetCF,
+                    function() return AttackEnabled and token == AttackToken end,
+                    function(dur) farmWaitArrive(dur, token, campPos) end
+                )
+            end
+        end
 
         local noMobSince = nil
         local backAtCamp = false
@@ -1140,7 +1226,7 @@ end
                     backAtCamp = false
                     attackTarget = target
 
--- Luôn tự cầm vũ khí theo loại đã chọn (mặc định Melee)
+                    -- Luôn tự cầm vũ khí theo loại đã chọn (mặc định Melee)
                     equipWeaponOfType(WeaponType)
 
                     local remote = getCombatRemote()
@@ -1159,20 +1245,28 @@ end
                 else
                     -- HẾT QUÁI: chờ respawn, chỉ bay về bãi 1 lần rồi đứng yên
                     attackTarget = nil
+                    -- Farm vừa bị tắt trong lúc vòng lặp đang chạy → không bay về bãi nữa
+                    if not AttackEnabled or token ~= AttackToken then return end
                     if not noMobSince then noMobSince = os.clock() end
-if not backAtCamp and os.clock() - noMobSince > 2 and quest then
-    local hrp = ensurePart()
-    local campPos = quest.mobcf.Position
-    if hrp and (hrp.Position - campPos).Magnitude > 40 then
-        local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
-        TweenWithUnderwaterGate(
-            targetCF,
-            function() return AttackEnabled and token == AttackToken end,
-            function(dur) farmWaitArrive(dur, token, campPos) end
-        )
-    end
-    backAtCamp = true
-end
+                    if os.clock() - noMobSince > 2 and quest then
+                        local hrp = ensurePart()
+                        local campPos = quest.mobcf.Position
+                        local farFromCamp = hrp ~= nil and (hrp.Position - campPos).Magnitude > 40
+                        -- Bị văng sai phía cửa Underwater City (chết hồi sinh ở đảo khác, bị game dịch chuyển...)
+                        -- → phải đi lại qua cổng dù đã từng về bãi rồi
+                        local wrongSide = hrp ~= nil
+                            and inUnderwaterRegion(hrp.Position) ~= inUnderwaterRegion(campPos)
+
+                        if (farFromCamp or wrongSide) and (not backAtCamp or wrongSide) then
+                            local targetCF = CFrame.new(campPos + Vector3.new(0, CampHeight(), 0))
+                            TweenWithUnderwaterGate(
+                                targetCF,
+                                function() return AttackEnabled and token == AttackToken end,
+                                function(dur) farmWaitArrive(dur, token, campPos) end
+                            )
+                        end
+                        backAtCamp = true
+                    end
                 end
             end)
             task.wait(AttackConfig.Cooldown)
@@ -1292,6 +1386,7 @@ local function StopAutoStats()
     AutoStatsEnabled = false
     AutoStatsToken += 1
 end
+
 -- ============================================
 -- TABS SHOP: AUTO BUY MELEE
 -- ============================================
@@ -1469,6 +1564,7 @@ for _, info in ipairs(AbilityShopList) do
         end
     })
 end
+
 -- ============================================
 -- TABS FARMING: AUTO FARM LEVEL + AUTO FARM BOSS
 -- ============================================
@@ -1594,7 +1690,7 @@ local function StartBossFarm()
             pcall(function()
                 local boss = findLiveBoss()
 
-                  if boss then
+                if boss then
                     hopFails = 0
                     attackTarget = nil -- nhả hover cũ của farm level, boss farm tự quản vị trí
                     equipWeaponOfType(WeaponType)
@@ -1603,13 +1699,13 @@ local function StartBossFarm()
                     local myRoot = ensurePart()
 
                     -- Còn xa → TWEEN mượt tới gần boss (không teleport)
-if bossRoot and myRoot and (myRoot.Position - bossRoot.Position).Magnitude > BossOrbit.Radius + 10 then
-    local dest = bossRoot.Position + Vector3.new(0, BossOrbit.Height, BossOrbit.Radius)
-    TweenWithUnderwaterGate(
-        CFrame.new(dest),
-        function() return BossFarmEnabled and token == BossFarmToken end,
-        function(dur) bossWaitArrive(dur, token, bossRoot.Position) end
-    )
+                    if bossRoot and myRoot and (myRoot.Position - bossRoot.Position).Magnitude > BossOrbit.Radius + 10 then
+                        local dest = bossRoot.Position + Vector3.new(0, BossOrbit.Height, BossOrbit.Radius)
+                        TweenWithUnderwaterGate(
+                            CFrame.new(dest),
+                            function() return BossFarmEnabled and token == BossFarmToken end,
+                            function(dur) bossWaitArrive(dur, token, bossRoot.Position) end
+                        )
                     else
                         -- Đã gần → bay vòng tròn quanh đầu boss + đánh
                         orbitAroundBoss(boss, AttackConfig.Cooldown)
@@ -1649,22 +1745,22 @@ if bossRoot and myRoot and (myRoot.Position - bossRoot.Position).Magnitude > Bos
                         end
                     else
                         -- Bay tới điểm spawn boss gần nhất, treo +10 chờ respawn
-local waitPos = nearestBossSpawnPos()
-local hrp = ensurePart()
-if waitPos and hrp then
-    local target = waitPos + Vector3.new(0, 10, 0)
-    if (hrp.Position - target).Magnitude > 25 then
-        TweenWithUnderwaterGate(
-            CFrame.new(target),
-            function() return BossFarmEnabled and token == BossFarmToken end,
-            function(dur) bossWaitArrive(dur, token, waitPos) end
-        )
-    elseif not tweening then
-        hrp.CFrame = CFrame.new(target)
-        hrp.AssemblyLinearVelocity = Vector3.zero
-        hrp.AssemblyAngularVelocity = Vector3.zero
-    end
-end
+                        local waitPos = nearestBossSpawnPos()
+                        local hrp = ensurePart()
+                        if waitPos and hrp then
+                            local target = waitPos + Vector3.new(0, 10, 0)
+                            if (hrp.Position - target).Magnitude > 25 then
+                                TweenWithUnderwaterGate(
+                                    CFrame.new(target),
+                                    function() return BossFarmEnabled and token == BossFarmToken end,
+                                    function(dur) bossWaitArrive(dur, token, waitPos) end
+                                )
+                            elseif not tweening then
+                                hrp.CFrame = CFrame.new(target)
+                                hrp.AssemblyLinearVelocity = Vector3.zero
+                                hrp.AssemblyAngularVelocity = Vector3.zero
+                            end
+                        end
                     end
                 end
             end)
@@ -1760,6 +1856,7 @@ AutoFarmBossToggle = AutoFarmBossSection:AddToggle("Auto Farm Boss Toggle", {
         QueueSave()
     end
 })
+
 -- ============================================
 -- AUTO CHEST — Dùng firetouchinterest (không teleport)
 -- ============================================
@@ -1850,6 +1947,7 @@ AutoChestToggle = AutoChestSection:AddToggle("Auto Chest Toggle", {
         QueueSave()
     end
 })
+
 -- ============================================
 -- TABS SETTINGS FARM
 -- ============================================
@@ -1877,6 +1975,7 @@ Tabs.SettingsFarm:AddSlider("Attack Cooldown Slider", {
         QueueSave()
     end
 })
+
 -- ============================================
 -- AUTO BUSO — Tự bật Buso khi không có BusoLayer1
 -- ============================================
@@ -1954,6 +2053,7 @@ AutoBusoToggle = Tabs.SettingsFarm:AddToggle("Auto Buso Toggle", {
         QueueSave()
     end
 })
+
 -- ============================================
 -- TABS LOCALPLAYER
 -- ============================================
@@ -2003,71 +2103,29 @@ AutoStatsToggle = Tabs.LocalPlayertabs:AddToggle("Auto Stats Toggle", {
         QueueSave()
     end
 })
+
 -- ============================================
 -- TABS TRAVEL
 -- ============================================
+-- Tween tới đảo: tự đi qua cổng vào/ra Underwater City khi cần (xem TweenWithUnderwaterGate)
 local function PerformIslandTween(targetCF, token)
-    local function doStep(cf)
-        StopTween()
-        return TweenTo(cf, SpeedTween)
+    local function isActive()
+        return AutoTweenEnabled and token == TweenToken
     end
 
-    local function waitArrive(targetPos, timeout)
+    local function waitArrive(dur)
         local t0 = os.clock()
-        while AutoTweenEnabled and token == TweenToken and os.clock() - t0 < timeout do
+        while isActive() and os.clock() - t0 < dur + 2 do
             task.wait(0.1)
             local hrp = ensurePart()
-            if not hrp then return false end
-            if (hrp.Position - targetPos).Magnitude <= 10 then return true end
-        end
-        return false
-    end
-
-    -- BƯỚC 1: Check LastZone == "Underwater City" + vị trí
-    local hrpNow = ensurePart()
-    local pos = hrpNow and hrpNow.Position or Vector3.zero
-    local zone = getLastZone()
-
-    if zone == "Underwater City" and SelectedIsland ~= "UnderWater City" then
-        local distExit = (pos - UNDERWATER_EXIT_ZONE.Position).Magnitude
-        local distCity = (pos - UNDERWATER_CITY.Position).Magnitude
-
-        if distExit <= UNDERWATER_EXIT_RADIUS then
-            -- Gần exit zone → tween tới exit CF trước, đợi server update zone
-            Fluent:Notify({
-                Title = "Negen Hub",
-                Content = ("Đang ở gần exit Underwater (%.0f/%d studs) — tween tới exit trước..."):format(distExit, UNDERWATER_EXIT_RADIUS),
-                Duration = 3
-            })
-            local dur1 = doStep(UNDERWATER_EXIT_CF)
-            waitArrive(UNDERWATER_EXIT_CF.Position, dur1 + 2)
-
-            if not AutoTweenEnabled or token ~= TweenToken then return end
-            task.wait(2)
-            if not AutoTweenEnabled or token ~= TweenToken then return end
-
-        elseif distCity <= UNDERWATER_CITY_RADIUS then
-            -- Trong city thật → tween thẳng tới đảo, không qua exit CF
-            Fluent:Notify({
-                Title = "Negen Hub",
-                Content = ("Đang trong Underwater City (%.0f/%d studs) — tween thẳng tới đảo."):format(distCity, UNDERWATER_CITY_RADIUS),
-                Duration = 2
-            })
-        else
-            -- Ở giữa 2 vùng (trên biển) → fallback tween thẳng
-            Fluent:Notify({
-                Title = "Negen Hub",
-                Content = ("Không gần exit/city (%.0f / %.0f studs) — tween thẳng."):format(distExit, distCity),
-                Duration = 2
-            })
+            if not hrp then return end
+            if (hrp.Position - targetCF.Position).Magnitude <= 10 then return end
         end
     end
 
-    -- BƯỚC 2: Tween tới đảo đích
-    local dur2 = doStep(targetCF)
-    waitArrive(targetCF.Position, dur2 + 2)
+    TweenWithUnderwaterGate(targetCF, isActive, waitArrive)
 
-    if AutoTweenEnabled and token == TweenToken then
+    if isActive() then
         StopTween()
         if TweenToggle then TweenToggle:SetValue(false) end
     end
@@ -2140,6 +2198,7 @@ TweenToggle = Tabs.Travel:AddToggle("Tween MyToggle", {
         end)
     end
 })
+
 -- ============================================
 -- TABS SETTINGS: NÚT CONFIG
 -- ============================================
