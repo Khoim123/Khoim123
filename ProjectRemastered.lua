@@ -882,13 +882,16 @@ local function StartSkyHover()
     lastSkyRefresh = 0
 
     if skyHoverConn then skyHoverConn:Disconnect() end
-    skyHoverConn = RunService.Heartbeat:Connect(function()
-        if not SkyHoverEnabled or not skyHoverCF then return end
-        if _underwaterGate then return end
-       -- Nếu đang ở Underwater City và bãi farm ở khu Fishman → nhường cho Underwater gate xử lý
-if getLastZone() == "Underwater City" and skyHoverCF.Position.X > 50000 then
-    return
-end
+skyHoverConn = RunService.Heartbeat:Connect(function()
+    if not SkyHoverEnabled or not skyHoverCF then return end
+    if _underwaterGate then return end
+
+    -- CHỈ nhường cho Underwater gate nếu player đang THỰC SỰ trong lòng Underwater City
+    local rootNow = ensurePart()
+    if rootNow and (rootNow.Position - UNDERWATER_CITY.Position).Magnitude <= 800
+       and skyHoverCF.Position.X > 50000 then
+        return
+    end
         -- Đang bay du lịch (Tween To Island) → nhường chỗ
         if AutoTweenEnabled then return end
         -- Đang bám đánh quái → nhường vị trí cho farm
@@ -995,14 +998,6 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
         end
         if not isActiveFn() then return end
     end
-
-    StopTween()
-    local dur2 = TweenTo(targetCF, SpeedTween)
-    if arriveAfterFn then
-        arriveAfterFn(dur2)
-    end
-end
-
     StopTween()
     local dur2 = TweenTo(targetCF, SpeedTween)
     if arriveAfterFn then
