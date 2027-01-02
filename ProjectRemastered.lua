@@ -842,6 +842,22 @@ local SkyHoverEnabled = false
 local SkyHoverHeight = 30 -- muốn cao hơn thì sửa số này
 local _underwaterGate = false
 
+local UNDERWATER_EXIT_CF = CFrame.new(
+    61170.0469, -2, 1952.83398,
+    -0.277895927, 0, 0.960609317,
+    0, 1, 0,
+    -0.96061039, 0, -0.277893841
+)
+
+
+
+local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
+local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
+
+local UNDERWATER_EXIT_RADIUS = 500
+local UNDERWATER_CITY_RADIUS = 300
+
+
 local skyHoverConn = nil
 local skyHoverCF = nil
 local lastSkyRoot = nil
@@ -942,20 +958,6 @@ end
 -- ============================================
 -- UNDERWATER CITY EXIT & ZONE GATE (dùng chung cho Travel + Farm Fishman)
 -- ============================================
-local UNDERWATER_EXIT_CF = CFrame.new(
-    61170.0469, -2, 1952.83398,
-    -0.277895927, 0, 0.960609317,
-    0, 1, 0,
-    -0.96061039, 0, -0.277893841
-)
-
-
-
-local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
-local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
-
-local UNDERWATER_EXIT_RADIUS = 500
-local UNDERWATER_CITY_RADIUS = 300
 
 --[[ Tween tới đích, tự động qua Underwater Exit CF nếu đang ở Underwater City proper ]]
 local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
