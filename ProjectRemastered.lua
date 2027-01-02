@@ -849,7 +849,15 @@ local UNDERWATER_EXIT_CF = CFrame.new(
     -0.96061039, 0, -0.277893841
 )
 local UNDERWATER_CITY_PORTAL = CFrame.new(4049.855225, 16.845062, -1809.881104)
+-- Box vùng "đảo cổng Underwater" (theo toạ độ bạn đưa)
+local PORTAL_BOX_MIN = Vector3.new(3767.932861, 0.647305, -2068.786865)
+local PORTAL_BOX_MAX = Vector3.new(4405.756836, 115.544853, -1534.987671)
 
+local function inUnderwaterPortalBox(pos)
+    return pos.X >= PORTAL_BOX_MIN.X and pos.X <= PORTAL_BOX_MAX.X
+       and pos.Y >= PORTAL_BOX_MIN.Y and pos.Y <= PORTAL_BOX_MAX.Y
+       and pos.Z >= PORTAL_BOX_MIN.Z and pos.Z <= PORTAL_BOX_MAX.Z
+end
 
 local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
 local UNDERWATER_CITY      = CFrame.new(3898.138428, 14.605633, -1950.973877)
@@ -971,9 +979,9 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
 
     local targetAtFishman = targetPos.X > 50000
     local atFishman       = myPos.X > 50000
-    local inCityProper    = (myPos - UNDERWATER_CITY.Position).Magnitude <= 800
+    local inPortalBox     = inUnderwaterPortalBox(myPos)
+    local zone            = getLastZone()
 
-    -- Helper: tween tới cf, chờ arrive (hoặc dừng nếu toggle tắt)
     local function step(cf, waitAfter)
         if not isActiveFn() then return false end
         StopTween()
@@ -990,36 +998,45 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
         return isActiveFn()
     end
 
+    local function waitUnderwaterZone()
+        local t0 = os.clock()
+        while isActiveFn() and os.clock() - t0 < 5 do
+            if getLastZone() == "Underwater City" then return true end
+            task.wait(0.2)
+        end
+        return false
+    end
+
     if targetAtFishman and not atFishman then
         _underwaterGate = true
         local ok
 
-        if inCityProper then
+        if inPortalBox and zone == "Underwater City" then
+            -- Đảo cổng + đã vào Underwater City → exit CF
             Fluent:Notify({
                 Title = "Negen Hub",
-                Content = "Đang ở Underwater City — tween tới exit trước khi farm Fishman...",
+                Content = "Đang trong Underwater City — tween tới exit trước...",
                 Duration = 3
             })
             ok = step(UNDERWATER_EXIT_CF, 2)
         else
-            Fluent:Notify({
-                Title = "Negen Hub",
-                Content = "Đang ở đảo khác — tween tới Underwater City portal trước...",
-                Duration = 3
-            })
-            -- Bước 1: đảo khác → portal 4049
-            ok = step(UNDERWATER_CITY_PORTAL, 0)
-            if ok then
-                -- Chờ server update LastZone = "Underwater City" (tối đa 5s)
-                local t0 = os.clock()
-                while isActiveFn() and os.clock() - t0 < 5 do
-                    if getLastZone() == "Underwater City" then break end
-                    task.wait(0.2)
-                end
-                ok = isActiveFn()
+            -- Đảo cổng (chưa vào) hoặc đảo khác → portal 4049 → chờ zone → exit CF
+            if inPortalBox then
+                Fluent:Notify({
+                    Title = "Negen Hub",
+                    Content = "Đang ở đảo cổng — đi vào portal Underwater trước...",
+                    Duration = 3
+                })
+            else
+                Fluent:Notify({
+                    Title = "Negen Hub",
+                    Content = "Đang ở đảo khác — tween tới portal Underwater trước...",
+                    Duration = 3
+                })
             end
+            ok = step(UNDERWATER_CITY_PORTAL, 0)
+            if ok then waitUnderwaterZone() end
             if ok then task.wait(0.3) end
-            -- Bước 2: portal → exit CF 61170
             if ok then ok = step(UNDERWATER_EXIT_CF, 2) end
         end
 
@@ -1027,13 +1044,13 @@ local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
         if not ok then return end
     end
 
-    -- Bước cuối: tween tới mob (Fishman hoặc đích khác)
     StopTween()
     local dur2 = TweenTo(targetCF, SpeedTween)
     if arriveAfterFn then
         arriveAfterFn(dur2)
     end
 end
+
 local function StartAttack()
     if AttackEnabled then return end
     AttackEnabled = true
