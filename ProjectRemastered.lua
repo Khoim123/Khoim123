@@ -848,7 +848,7 @@ local UNDERWATER_EXIT_CF = CFrame.new(
     0, 1, 0,
     -0.96061039, 0, -0.277893841
 )
-
+local UNDERWATER_CITY_PORTAL = CFrame.new(4049.855225, 16.845062, -1809.881104)
 
 
 local UNDERWATER_EXIT_ZONE = CFrame.new(61163.851562, 5.702854, 1819.784180)
@@ -959,54 +959,81 @@ end
 -- UNDERWATER CITY EXIT & ZONE GATE (dùng chung cho Travel + Farm Fishman)
 -- ============================================
 
---[[ Tween tới đích, tự động qua Underwater Exit CF nếu đang ở Underwater City proper ]]
+--[[ Tween tới đích; tự xử lý Underwater City:
+     - At Fishman rồi  → tween thẳng
+     - At city proper  → exit CF → 2s → tween tới Fishman
+     - At đảo khác     → portal 4049 → chờ zone → exit CF → 2s → tween tới Fishman
+]]
 local function TweenWithUnderwaterGate(targetCF, isActiveFn, arriveAfterFn)
     local targetPos = targetCF.Position
     local hrpNow = ensurePart()
     local myPos  = hrpNow and hrpNow.Position or Vector3.zero
 
-    -- CHỈ coi là "đang trong Underwater City thật" nếu ở gần toạ độ city (3898, 14.6, -1950)
-    -- Đứng ở Fishman Island (X~61000) hay đảo thường KHÔNG bị tính là "trong city"
-    local inCityProper = (myPos - UNDERWATER_CITY.Position).Magnitude <= 800
     local targetAtFishman = targetPos.X > 50000
-    local needExit = inCityProper and targetAtFishman
+    local atFishman       = myPos.X > 50000
+    local inCityProper    = (myPos - UNDERWATER_CITY.Position).Magnitude <= 800
 
-    if needExit then
-        _underwaterGate = true
-        local ok, err = pcall(function()
-            local hrp = ensurePart()
-            if hrp and (hrp.Position - UNDERWATER_EXIT_CF.Position).Magnitude > 20 then
-                Fluent:Notify({
-                    Title = "Negen Hub",
-                    Content = "Đang ở Underwater City — tween tới exit trước khi farm Fishman...",
-                    Duration = 3
-                })
-                StopTween()
-                local dur1 = TweenTo(UNDERWATER_EXIT_CF, SpeedTween)
-                local t0 = os.clock()
-                while isActiveFn() and os.clock() - t0 < dur1 + 2 do
-                    task.wait(0.1)
-                    local h = ensurePart()
-                    if not h then break end
-                    if (h.Position - UNDERWATER_EXIT_CF.Position).Magnitude <= 10 then break end
-                end
-                if not isActiveFn() then return end
-            end
-            task.wait(2)
-        end)
-        _underwaterGate = false
-        if not ok then
-            warn("[TweenWithUnderwaterGate] " .. tostring(err))
+    -- Helper: tween tới cf, chờ arrive (hoặc dừng nếu toggle tắt)
+    local function step(cf, waitAfter)
+        if not isActiveFn() then return false end
+        StopTween()
+        local dur = TweenTo(cf, SpeedTween)
+        local t0 = os.clock()
+        while isActiveFn() and os.clock() - t0 < dur + 2 do
+            task.wait(0.1)
+            local h = ensurePart()
+            if not h then break end
+            if (h.Position - cf.Position).Magnitude <= 10 then break end
         end
-        if not isActiveFn() then return end
+        if not isActiveFn() then return false end
+        if waitAfter and waitAfter > 0 then task.wait(waitAfter) end
+        return isActiveFn()
     end
+
+    if targetAtFishman and not atFishman then
+        _underwaterGate = true
+        local ok
+
+        if inCityProper then
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = "Đang ở Underwater City — tween tới exit trước khi farm Fishman...",
+                Duration = 3
+            })
+            ok = step(UNDERWATER_EXIT_CF, 2)
+        else
+            Fluent:Notify({
+                Title = "Negen Hub",
+                Content = "Đang ở đảo khác — tween tới Underwater City portal trước...",
+                Duration = 3
+            })
+            -- Bước 1: đảo khác → portal 4049
+            ok = step(UNDERWATER_CITY_PORTAL, 0)
+            if ok then
+                -- Chờ server update LastZone = "Underwater City" (tối đa 5s)
+                local t0 = os.clock()
+                while isActiveFn() and os.clock() - t0 < 5 do
+                    if getLastZone() == "Underwater City" then break end
+                    task.wait(0.2)
+                end
+                ok = isActiveFn()
+            end
+            if ok then task.wait(0.3) end
+            -- Bước 2: portal → exit CF 61170
+            if ok then ok = step(UNDERWATER_EXIT_CF, 2) end
+        end
+
+        _underwaterGate = false
+        if not ok then return end
+    end
+
+    -- Bước cuối: tween tới mob (Fishman hoặc đích khác)
     StopTween()
     local dur2 = TweenTo(targetCF, SpeedTween)
     if arriveAfterFn then
         arriveAfterFn(dur2)
     end
 end
-
 local function StartAttack()
     if AttackEnabled then return end
     AttackEnabled = true
